@@ -6,25 +6,10 @@ function Navbar(){
         console.log('Navbar Loaded')
     }, [])
     const name = 'Muhammad Tayyab'
-    console.log(name[0])
-    console.log(name[1])
-    console.log(name[2])
-    console.log(name[3])
-    console.log(name[4])
-    console.log(name[5])
-    console.log(name[6])
-    console.log(name[7])
 
-    console.log(name[8])
-
-    console.log(name[9])
-    console.log(name[10])
-    console.log(name[11])
-    console.log(name[12])
-    console.log(name[13])
-    console.log(name[14])
-
-
+    for (let i = 0; i < name.length; i++){
+        console.log(name[i])
+    }
 
     
     return(
@@ -39,5 +24,7 @@ function Navbar(){
             </div>
         </nav>
     )
+    
 }
 export default Navbar
+   
