@@ -10,6 +10,8 @@ function Navbar(){
     for (let i = 0; i < name.length; i++){
         console.log(name[i])
     }
+    const name2 = 'Tayyab'
+    console.log(name2.length)
 
     
     return(
