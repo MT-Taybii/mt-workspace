@@ -7,6 +7,7 @@ function Navbar() {
     const [isDeleting, setIsDeleting] = useState(false)
     const name = names[wordIndex]
     const [navHeight, setNavHeight] = useState(70)
+    const [isMenuOpen, setIsMenuOpen] = useState(false)
 
     useEffect(() => {
 
@@ -55,8 +56,12 @@ function Navbar() {
             </div>
 
             <div className="height-controls">
-                <button onClick={() => setNavHeight(navHeight + 10)}>up</button>
-                <button onClick={() => setNavHeight(navHeight - 10)}>down</button>
+                <button onClick={() => setNavHeight(Math.max(60, navHeight - 10))}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="18 15 12 9 6 15"></polyline>
+                </svg></button>
+                <button onClick={() => setNavHeight(navHeight - 10)}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
             </div>
         </nav>
     )
