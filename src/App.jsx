@@ -1,14 +1,14 @@
 import Navbar from './component/Navbar'
+import Hero from './component/Hero'
 
 function App(){
   return(
     <>
-    <Navbar />
-    <main>
-      <h1>Welcome to MT Workspace</h1>
-      <p>Your Workspace. Your productivity.</p>
-    </main>
-    </>
+            <Navbar />
+            <main>
+                <Hero />
+            </main>
+        </>
   )
 }
 export default App
