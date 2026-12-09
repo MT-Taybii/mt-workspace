@@ -1,19 +1,139 @@
-# React + Vite
+# MT Workspace
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A personal workspace and portfolio project by **Muhammad Tayyab**.
 
-Currently, two official plugins are available:
+MT Workspace is a React-based web project currently under development. Its goal is to build a professional online identity, showcase projects and skills, and create opportunities for professional collaboration.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## About the Project
 
-## React Compiler
+This project is being developed step by step while learning and implementing modern web development technologies.
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+The main focus is not only visual design but also:
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+- Search Engine Optimization (SEO)
+- Responsive web design
+- Performance
+- Accessibility
+- User experience
+- Professional online presence
 
-## Expanding the ESLint configuration
+## Technologies Used
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- React
+- JavaScript
+- CSS
+- Vite
+- HTML5
+
+## Current Progress
+
+### 1. Project Setup
+- React project initialized with Vite.
+- Components organized into separate files.
+- CSS separated for individual components.
+
+### 2. Navbar
+- Responsive navigation bar.
+- Animated brand text cycling between `MT-TaYbii` and `Muhammad Tayyab`.
+- Desktop navigation links.
+- Mobile hamburger menu.
+- Animated menu toggle.
+- Separate `Navbar.css` stylesheet.
+
+### 3. Hero Section
+- Created a separate Hero component.
+- Added personal introduction.
+- Added profile image.
+- Two call-to-action buttons:
+  - View Projects
+  - Contact Me
+- Desktop layout with text on the left and image on the right.
+- Responsive tablet and mobile layouts.
+- CSS variables prepared for future Light and Dark theme support.
+- Descriptive image filename and alt text.
+
+## Project Structure
+
+```text
+mt-workspace/
+│
+├── public/
+│
+├── src/
+│   ├── assets/
+│   │   └── muhammad-tayyab-profile.jpeg
+│   │
+│   ├── component/
+│   │   ├── Navbar.jsx
+│   │   ├── Navbar.css
+│   │   ├── Hero.jsx
+│   │   └── Hero.css
+│   │
+│   ├── App.jsx
+│   ├── index.css
+│   └── main.jsx
+│
+├── index.html
+├── package.json
+└── README.md
+```
+
+## SEO Strategy
+
+SEO is a core part of this project from the beginning.
+
+The target is to improve visibility across relevant search queries, including:
+
+- Muhammad Tayyab
+- Muhammad Tayyab Portfolio
+- Tayyab Portfolio
+- Web Developer Portfolio
+- Frontend Developer Portfolio
+- Backend Developer Portfolio
+- Full Stack Developer Portfolio
+- Web Development
+- React Developer
+- Software Engineer
+
+Planned SEO improvements:
+
+- Unique page titles and meta descriptions.
+- Proper H1, H2 and H3 heading hierarchy.
+- Semantic HTML.
+- Descriptive image filenames and alt attributes.
+- XML sitemap.
+- Robots.txt.
+- Canonical URLs.
+- Structured data.
+- Open Graph metadata.
+- Google Search Console integration.
+- Content optimization for relevant search queries.
+
+**Note:** These are project goals. SEO implementation is still in progress.
+
+## Future Development
+
+- Complete Hero section design.
+- Build About section.
+- Create Skills and Technologies section.
+- Develop Projects showcase.
+- Add Services section.
+- Create Contact section.
+- Implement Light and Dark themes.
+- Improve SEO and Google indexing.
+- Optimize performance and accessibility.
+- Improve responsive design.
+
+## Project Vision
+
+The long-term goal of MT Workspace is to establish **Muhammad Tayyab** as a recognizable professional identity online.
+
+The website will showcase skills, projects, technologies, services and professional experience without limiting the identity to a single programming language or technology.
+
+---
+
+**Created by Muhammad Tayyab**
+
+GitHub: [MT-TaYbii](https://github.com/MT-Taybii)
+
+Portfolio: [MT Workspace](https://mt-taybii.vercel.app/)
