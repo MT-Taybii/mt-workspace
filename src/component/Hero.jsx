@@ -1,5 +1,5 @@
 import './Hero.css'
-import profileImage from '../assets/muhammad-tayyab-profile.jpeg'
+import profileImage from '../assets/Muhammad Tayyab.png'
 
 function Hero() {
     return (
