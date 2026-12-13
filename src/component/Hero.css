@@ -129,4 +129,7 @@
         justify-content: center;
         gap: 20px;
     }
+    .hero-image img {
+        max-width: 320px;
+    }
 }
