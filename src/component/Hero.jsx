@@ -24,6 +24,11 @@ function Hero() {
 
                 <div className="hero-buttons">
                     <a href="#projects">Explore Projects</a>
+                    <a href="/Muhammad Tayyab Resume.pdf"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hero-btn"
+                    > View Resume</a>
                     <a href="#contact">Contact Me</a>
                 </div>
 
