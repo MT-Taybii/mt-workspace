@@ -68,9 +68,13 @@ function Skills() {
 
                                         <div className="skill-list">
                                             {category.skills.map((skill) => (
-                                                <span key={skill}>
+                                                <a key={skill} href={`https://www.google.com/search?q=${encodeURIComponent(`What is the role of ${skill} in web development?`
+
+                                                )}`}
+                                                target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}
+                                                >
                                                     {skill}
-                                                </span>
+                                                </a>
                                             ))}
                                         </div>
                                     </div>

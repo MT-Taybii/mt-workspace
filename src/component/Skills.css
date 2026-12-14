@@ -58,6 +58,9 @@
     border-color: #263d0a;
     box-shadow: 0 8px 20px rgba(13, 23, 1, 0.08);
 }
+.skill-card:hover{
+    border: 1px solid #263d0aae;
+}
 
 .skill-list {
     position: absolute;
@@ -65,11 +68,9 @@
     left: 0;
     width: 100%;
     box-sizing: border-box;
-
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
     gap: 10px;
-
     max-height: 0;
     padding: 0 15px;
     opacity: 0;
@@ -77,13 +78,14 @@
     overflow-y: auto;
     overflow-x: hidden;
     pointer-events: none;
-
-    background-color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
     border: 1px solid transparent;
     border-radius: 8px;
-
     transition: max-height 0.35s ease, opacity 0.25s ease;
 }
+
 
 .skill-card.active .skill-list {
     max-height: 220px;
@@ -95,13 +97,21 @@
     box-shadow: 0 8px 20px rgba(13, 23, 1, 0.12);
 }
 
-.skill-list span {
+.skill-list a {
+    display: block;
     padding: 8px 12px;
     background-color: #f1f5f9;
     color: #334155;
     border-radius: 6px;
     font-size: 0.9rem;
     text-align: center;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.skill-list a:hover {
+    background-color: #e2e8f0;
+    color: #0d1701;
 }
 
 @media (max-width: 900px) {
