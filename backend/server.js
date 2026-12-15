@@ -1,3 +1,4 @@
+const connectDB = require('./config/db')
 const express = require('express')
 const cors = require('cors')
 const helmet = require('helmet')
@@ -20,6 +21,10 @@ app.get('/', (req, res) => {
     })
 })
 
-app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`)
-})
+const startServer = async() => {
+    await connectDB()
+    app.listen(PORT, () => {
+        console.log(`Server running on http://localhost:${PORT}`)
+    })
+}
+startServer()
