@@ -20,12 +20,16 @@ The main focus is not only visual design but also:
 - Professional online presence
 
 ## Technologies Used
-
+Frontend
 - React
 - JavaScript
 - CSS
 - Vite
 - HTML5
+Backend
+- Node.js
+- Express.js
+- MongoDB
 
 ## Current Progress
 
@@ -59,24 +63,45 @@ The main focus is not only visual design but also:
 ```text
 mt-workspace/
 │
-├── public/
-│
-├── src/
-│   ├── assets/
-│   │   └── muhammad-tayyab-profile.jpeg
+├── backend/
+│   ├── config/
+│   │   └── db.js
 │   │
-│   ├── component/
-│   │   ├── Navbar.jsx
-│   │   ├── Navbar.css
-│   │   ├── Hero.jsx
-│   │   └── Hero.css
-│   │
-│   ├── App.jsx
-│   ├── index.css
-│   └── main.jsx
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/
+│   ├── routes/
+│   ├── .env
+│   ├── .gitignore
+│   ├── package.json
+│   ├── package-lock.json
+│   └── server.js
 │
-├── index.html
+├── frontend/
+│   ├── public/
+│   ├── src/
+│   │   ├── assets/
+│   │   │   └── muhammad-tayyab-profile.jpeg
+│   │   │
+│   │   ├── component/
+│   │   │   ├── Navbar.jsx
+│   │   │   ├── Navbar.css
+│   │   │   ├── Hero.jsx
+│   │   │   ├── Hero.css
+│   │   │   ├── About.jsx
+│   │   │   └── Skills.jsx
+│   │   │
+│   │   ├── App.jsx
+│   │   ├── index.css
+│   │   └── main.jsx
+│   │
+│   ├── index.html
+│   ├── package.json
+│   └── README.md
+│
+├── .gitignore
 ├── package.json
+├── package-lock.json
 └── README.md
 ```
 
