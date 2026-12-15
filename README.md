@@ -26,6 +26,7 @@ Frontend
 - CSS
 - Vite
 - HTML5
+
 Backend
 - Node.js
 - Express.js
