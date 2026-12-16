@@ -4,6 +4,7 @@ const cors = require('cors')
 const helmet = require('helmet')
 const cookieParser = require('cookie-parser')
 const healthRoutes = require('./routes/healthRoutes')
+const { notFound, errorHandler } = require('./middleware/errorMiddleware')
 
 
 require('dotenv').config()
@@ -26,14 +27,14 @@ res.json({
     message: 'MT workspace Backend is running!'
 })
 })
-app.use('/api/health', healthRoutes)
 
+app.use('/api/health', healthRoutes)
+app.use(notFound)
+app.use(errorHandler)
 
 const startServer = async() => {
 
-
     try{
-
    
     await connectDB()
     app.listen(PORT, () => {
