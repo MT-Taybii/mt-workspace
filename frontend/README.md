@@ -232,6 +232,4 @@ It will also serve as the foundation for building **TaYbii Software Company**.
 
 GitHub: [MT-TaYbii](https://github.com/MT-Taybii)
 
-Portfolio: [MT Workspace](https://mt-taybii.vercel.app/)(https://github.com/MT-Taybii)
-
 Portfolio: [MT Workspace](https://mt-taybii.vercel.app/)
