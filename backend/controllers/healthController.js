@@ -1,7 +1,9 @@
 const asyncHandler = require('../utils/asyncHandler')
 const sendResponse = require('../utils/sendResponse')
 
-
+const testServerError = asyncHandler(async (req, res) => {
+    throw new Error('Database connection failed: SECRET DETAILS')
+})
 
 const getHealth = asyncHandler(async (req, res) => {
         sendResponse(
@@ -11,4 +13,4 @@ const getHealth = asyncHandler(async (req, res) => {
         )
 })
 
-module.exports = { getHealth }
+module.exports = { getHealth, testServerError }
