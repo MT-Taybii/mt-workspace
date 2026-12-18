@@ -1,6 +1,8 @@
 const asyncHandler = require('../utils/asyncHandler')
 const sendResponse = require('../utils/sendResponse')
-
+const testLogging = asyncHandler(async (req, res) =>{
+    throw new Error('Winston logging test')
+})
 
 
 const getHealth = asyncHandler(async (req, res) => {
@@ -11,4 +13,4 @@ const getHealth = asyncHandler(async (req, res) => {
         )
 })
 
-module.exports = { getHealth }
+module.exports = { getHealth, testLogging }
