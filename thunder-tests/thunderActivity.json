@@ -8,14 +8,15 @@
         "method": "POST",
         "sortNum": 0,
         "created": "2026-12-19T10:42:43.297Z",
-        "modified": "2026-12-19T10:47:05.537Z",
+        "modified": "2026-12-19T16:47:07.809Z",
         "headers": [],
         "body": {
             "type": "json",
             "raw": [
                 "{",
-                "  \"name\": \"test User\",",
-                "  \"password\": \"TestPassowrd123\"",
+                "  \"name\": \"        \",",
+                "  \"email\": \"test@example.com\",",
+                "  \"password\": \"TestPassword123\"",
                 "}"
             ],
             "form": []

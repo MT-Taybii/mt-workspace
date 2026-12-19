@@ -3,6 +3,8 @@ const asyncHandler = require('../utils/asyncHandler')
 const AppError = require('../utils/AppError')
 const sendResponse = require('../utils/sendResponse')
 
+
+
 const registerUser = asyncHandler(async (req, res) => {
     const { name, email, password } = req.body
 
@@ -11,22 +13,35 @@ const registerUser = asyncHandler(async (req, res) => {
         throw new AppError('Please provide all required fields', 400)
     }
 
-    const normalizedEmail = email.trim().toLowerCase()
+    if (
+        typeof name !== 'string' ||
+        typeof email !== 'string' ||
+        typeof password !== 'string'
+    ) {
+        throw new AppError('All fields must be strings', 400)
+    }
 
+    const normalizedEmail = email.trim().toLowerCase()
+    const normalizedName = name.trim()
 
     const existingUser = await User.findOne({
         email: normalizedEmail
     })
+
+    if(!normalizedName || !normalizedEmail) {
+        throw new AppError('Name and Email cannot be empty', 400)
+    }
 
     if (existingUser) {
         throw new AppError('Email is already registered', 409)
     }
 
     const user = await User.create({
-        name,
+        name: normalizedName,
         email: normalizedEmail,
         password
     })
+    
     sendResponse(
         res,
         201,
@@ -38,7 +53,9 @@ const registerUser = asyncHandler(async (req, res) => {
         }
     )
 
+
 })
+
 
 module.exports = { registerUser }
 
