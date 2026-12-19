@@ -7,6 +7,8 @@ const helmet = require('helmet')
 const cookieParser = require('cookie-parser')
 const healthRoutes = require('./routes/healthRoutes')
 const { notFound, errorHandler } = require('./middleware/errorMiddleware')
+const authRoutes = require('./routes/authRoutes')
+
 
 
 
@@ -31,6 +33,7 @@ app.get('/', (req, res) => {
 })
 
 app.use('/api/health', healthRoutes)
+app.use('/api/auth', authRoutes)
 app.use(notFound)
 app.use(errorHandler)
 

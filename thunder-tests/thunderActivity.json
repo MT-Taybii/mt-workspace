@@ -1,0 +1,24 @@
+[
+    {
+        "_id": "73b85653-dbe0-4916-8404-0b2acd010eb2",
+        "colId": "history",
+        "containerId": "",
+        "name": "http://localhost:5000/api/auth/register",
+        "url": "http://localhost:5000/api/auth/register",
+        "method": "POST",
+        "sortNum": 0,
+        "created": "2026-12-19T10:42:43.297Z",
+        "modified": "2026-12-19T10:47:05.537Z",
+        "headers": [],
+        "body": {
+            "type": "json",
+            "raw": [
+                "{",
+                "  \"name\": \"test User\",",
+                "  \"password\": \"TestPassowrd123\"",
+                "}"
+            ],
+            "form": []
+        }
+    }
+]
