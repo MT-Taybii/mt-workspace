@@ -2,7 +2,7 @@ const User = require('../models/user')
 const asyncHandler = require('../utils/asyncHandler')
 const AppError = require('../utils/AppError')
 const sendResponse = require('../utils/sendResponse')
-
+const validator = require('validator')
 
 
 const registerUser = asyncHandler(async (req, res) => {
@@ -24,6 +24,10 @@ const registerUser = asyncHandler(async (req, res) => {
     const normalizedEmail = email.trim().toLowerCase()
     const normalizedName = name.trim()
 
+    if(!validator.isEmail(normalizedEmail)) {
+        throw new AppError('Please provide a valid email address', 400)
+    }
+    
     const existingUser = await User.findOne({
         email: normalizedEmail
     })
