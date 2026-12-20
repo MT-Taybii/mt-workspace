@@ -1,51 +1,75 @@
 const User = require('../models/user')
 const asyncHandler = require('../utils/asyncHandler')
 const AppError = require('../utils/AppError')
-const sendResponse = require('../utils/sendResponse')
 const validator = require('validator')
-
+const crypto = require('crypto')
+const sendResponse = require('../utils/sendResponse')
 
 const registerUser = asyncHandler(async (req, res) => {
+
+    //1. get user input
     const { name, email, password } = req.body
 
-
-    if (!name || !email || !password) {
-        throw new AppError('Please provide all required fields', 400)
+    //2. check requird failds
+    if(!name || !email || !password){
+        throw new AppError('Please provide all required feilds', 400)
     }
 
+
+    //3. check data type
     if (
         typeof name !== 'string' ||
         typeof email !== 'string' ||
         typeof password !== 'string'
     ) {
-        throw new AppError('All fields must be strings', 400)
+        throw new AppError('All feilds must be strings', 400)
     }
 
-    const normalizedEmail = email.trim().toLowerCase()
+    //4. normalize user input
     const normalizedName = name.trim()
+    const normalizedEmail = email.trim().toLowerCase()
 
-    if(!validator.isEmail(normalizedEmail)) {
+    //5. check empty fields
+    if (!normalizedName || !normalizedEmail) {
+        throw new AppError('Name and Email cannot be empty', 400)
+    }
+
+    //6. validate email formate
+    if (!validator.isEmail(normalizedEmail)){
         throw new AppError('Please provide a valid email address', 400)
     }
-    
+
+    //7. check existing user
     const existingUser = await User.findOne({
         email: normalizedEmail
     })
 
-    if(!normalizedName || !normalizedEmail) {
-        throw new AppError('Name and Email cannot be empty', 400)
-    }
-
-    if (existingUser) {
+    if (existingUser){
         throw new AppError('Email is already registered', 409)
     }
 
+    //8. generate verification token
+    const verificationToken = crypto.randomBytes(32).toString('hex')
+
+    //9. hash verificaton token
+    const hashedToken = crypto
+    .createHash('sha256')
+    .update(verificationToken)
+    .digest('hex')
+
+    //10. set token expiry (10 minutes)
+    const verificationExpires = Date.now() + 10 * 60 * 1000
+
+    //11. create user in database
     const user = await User.create({
         name: normalizedName,
         email: normalizedEmail,
-        password
+        password,
+        emailVerificationToken: hashedToken,
+        emailVerificationExpires: verificationExpires
     })
-    
+
+    //12. send response
     sendResponse(
         res,
         201,
@@ -57,9 +81,7 @@ const registerUser = asyncHandler(async (req, res) => {
         }
     )
 
-
+    
 })
 
-
 module.exports = { registerUser }
-

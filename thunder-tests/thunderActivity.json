@@ -8,13 +8,13 @@
         "method": "POST",
         "sortNum": 0,
         "created": "2026-12-19T10:42:43.297Z",
-        "modified": "2026-12-19T16:47:07.809Z",
+        "modified": "2026-12-19T19:32:04.785Z",
         "headers": [],
         "body": {
             "type": "json",
             "raw": [
                 "{",
-                "  \"name\": \"        \",",
+                "  \"name\": \"Test User\",",
                 "  \"email\": \"test@example.com\",",
                 "  \"password\": \"TestPassword123\"",
                 "}"
