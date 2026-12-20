@@ -4,6 +4,8 @@ const AppError = require('../utils/AppError')
 const validator = require('validator')
 const crypto = require('crypto')
 const sendResponse = require('../utils/sendResponse')
+const { sendEmail } = require('../utils/email/emailService')
+const verificationEmail = require('../utils/email/templates/verificationEmail')
 
 const registerUser = asyncHandler(async (req, res) => {
 
@@ -68,8 +70,24 @@ const registerUser = asyncHandler(async (req, res) => {
         emailVerificationToken: hashedToken,
         emailVerificationExpires: verificationExpires
     })
+    //12. generate verifiction URL
+    const verificationUrl =
+    `${process.env.API_BASE_URL}/api/auth/verify-email/${verificationToken}`
 
-    //12. send response
+    //13. generate email HTML
+    const html =verificationEmail(
+        normalizedName,
+        verificationUrl
+    )
+
+    //14. send Verification Email
+    await sendEmail({
+        email: normalizedEmail,
+        subject: 'Verify Your MT Workspace Account',
+        html
+    })
+
+    //15. send response
     sendResponse(
         res,
         201,
