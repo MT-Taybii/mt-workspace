@@ -13,7 +13,7 @@ const registerUser = asyncHandler(async (req, res) => {
     const { name, email, password } = req.body
 
     //2. check requird failds
-    if(!name || !email || !password){
+    if (!name || !email || !password) {
         throw new AppError('Please provide all required feilds', 400)
     }
 
@@ -37,7 +37,7 @@ const registerUser = asyncHandler(async (req, res) => {
     }
 
     //6. validate email formate
-    if (!validator.isEmail(normalizedEmail)){
+    if (!validator.isEmail(normalizedEmail)) {
         throw new AppError('Please provide a valid email address', 400)
     }
 
@@ -46,7 +46,7 @@ const registerUser = asyncHandler(async (req, res) => {
         email: normalizedEmail
     })
 
-    if (existingUser){
+    if (existingUser) {
         throw new AppError('Email is already registered', 409)
     }
 
@@ -55,9 +55,9 @@ const registerUser = asyncHandler(async (req, res) => {
 
     //9. hash verificaton token
     const hashedToken = crypto
-    .createHash('sha256')
-    .update(verificationToken)
-    .digest('hex')
+        .createHash('sha256')
+        .update(verificationToken)
+        .digest('hex')
 
     //10. set token expiry (10 minutes)
     const verificationExpires = Date.now() + 10 * 60 * 1000
@@ -72,10 +72,10 @@ const registerUser = asyncHandler(async (req, res) => {
     })
     //12. generate verifiction URL
     const verificationUrl =
-    `${process.env.API_BASE_URL}/api/auth/verify-email/${verificationToken}`
+        `${process.env.API_BASE_URL}/api/auth/verify-email/${verificationToken}`
 
     //13. generate email HTML
-    const html =verificationEmail(
+    const html = verificationEmail(
         normalizedName,
         verificationUrl
     )
@@ -99,9 +99,83 @@ const registerUser = asyncHandler(async (req, res) => {
         }
     )
 
-    
+
 })
-const verifyEmail= asyncHandler(async(req, res) => {
+const resendVerificationEmail = asyncHandler(async (req, res) => {
+
+    //1. get user email
+    const { email } = req.body
+
+    //2. check required field
+    if (!email) {
+        throw new AppError('Email is required', 400)
+    }
+
+    //3. check email data type
+    if (typeof email !== 'string') {
+        throw new AppError('Email must be string', 400)
+    }
+
+    //4. normalize email
+    const normalizedEmail = email.trim().toLowerCase()
+
+    if (!normalizedEmail) {
+        throw new AppError('Email cannot be empty', 400)
+    }
+
+    //5. validate format
+    if (!validator.isEmail(normalizedEmail)) {
+        throw new AppError('Please provide a valid email address', 400)
+    }
+
+    //6. find user by email
+    const user = await User.findOne({
+        email: normalizedEmail
+    })
+
+    //7. check if user exists and is not varified
+    if (user && !user.isEmailVerified) {
+
+        //8. generate new verification token
+        const verificationToken = crypto.randomBytes(32).toString('hex')
+
+
+        //9. hash verification token
+        const hashedToken = crypto
+            .createHash('sha256')
+            .update(verificationToken)
+            .digest('hex')
+
+        //10. set verification token expiry
+        const verificationExpires = Date.now() + 10 * 60 * 1000
+
+        //11. save new verification token and expiry
+        user.emailVerificationToken = hashedToken
+        user.emailVerificationExpires = verificationExpires
+
+        await user.save()
+
+        //12. create verification URL
+        const verificationUrl = `${process.env.API_BASE_URL}/api/auth/verify-email/${verificationToken}`
+
+        //13. generate verification email HTML
+        const html = verificationEmail(user.name, verificationUrl)
+
+        //14. send verification email
+        await sendEmail({
+            email: normalizedEmail,
+            subject: 'Verify Your MT Workspace Account',
+            html
+        })
+
+    }
+    sendResponse(
+        res,
+        200,
+        'If the account requires verification, an email will be sent.', null
+    )
+})
+const verifyEmail = asyncHandler(async (req, res) => {
     //1. get verification token URL
     const { token } = req.params
 
@@ -112,9 +186,9 @@ const verifyEmail= asyncHandler(async(req, res) => {
 
     //3. hash recieved token
     const hashedToken = crypto
-    .createHash('sha256')
-    .update(token)
-    .digest('hex')
+        .createHash('sha256')
+        .update(token)
+        .digest('hex')
 
     //4. find user with valid token
     const user = await User.findOne({
@@ -123,7 +197,7 @@ const verifyEmail= asyncHandler(async(req, res) => {
     }).select('+emailVerificationToken +emailVerificationExpires')
 
     //5. chack token validity
-    if(!user){
+    if (!user) {
         throw new AppError('Invalid or expired verification link', 400)
     }
 
@@ -150,5 +224,9 @@ const verifyEmail= asyncHandler(async(req, res) => {
 
 })
 
-module.exports = { registerUser, verifyEmail }
+module.exports = {
+    registerUser,
+    verifyEmail,
+    resendVerificationEmail
+}
 
