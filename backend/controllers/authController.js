@@ -101,5 +101,54 @@ const registerUser = asyncHandler(async (req, res) => {
 
     
 })
+const verifyEmail= asyncHandler(async(req, res) => {
+    //1. get verification token URL
+    const { token } = req.params
 
-module.exports = { registerUser }
+    //2. check token
+    if (typeof token !== 'string' || !token) {
+        throw new AppError('Verification token is required', 400)
+    }
+
+    //3. hash recieved token
+    const hashedToken = crypto
+    .createHash('sha256')
+    .update(token)
+    .digest('hex')
+
+    //4. find user with valid token
+    const user = await User.findOne({
+        emailVerificationToken: hashedToken,
+        emailVerificationExpires: { $gt: Date.now() }
+    }).select('+emailVerificationToken +emailVerificationExpires')
+
+    //5. chack token validity
+    if(!user){
+        throw new AppError('Invalid or expired verification link', 400)
+    }
+
+    //6. verify user email
+    user.isEmailVerified = true
+
+    //7. remove verification token
+    user.emailVerificationToken = undefined
+    user.emailVerificationExpires = undefined
+
+    //8. save updated user
+    await user.save()
+
+    //9. send response
+    sendResponse(
+        res,
+        200,
+        'Email verified successfully',
+        {
+            email: user.email,
+            isEmailVerified: user.isEmailVerified
+        }
+    )
+
+})
+
+module.exports = { registerUser, verifyEmail }
+
