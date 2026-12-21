@@ -7,10 +7,15 @@ const {
     resendVerificationEmail
 } = require('../controllers/authController')
 
-router.post('/register', registerUser)
+const {
+    registerLimiter,
+    resendVerificationLimiter
+} = require('../middleware/rateLimiters')
+
+router.post('/register', registerLimiter, registerUser)
 
 router.get('/verify-email/:token', verifyEmail)
 
-router.post('/resend-verification', resendVerificationEmail)
+router.post('/resend-verification', resendVerificationLimiter, resendVerificationEmail)
 
 module.exports = router
