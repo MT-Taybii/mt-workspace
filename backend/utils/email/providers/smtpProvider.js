@@ -11,6 +11,9 @@ const transporter = nodemailer.createTransport({
     }
 
 })
+const verifySMTP = async() =>{
+    return await transporter.verify()
+}
 
 const send = async (options) => {
     return await transporter.sendMail({
@@ -20,4 +23,7 @@ const send = async (options) => {
         html: options.html
     })
 }
-module.exports = { send }
+module.exports = { 
+    send,
+    verifySMTP
+}
