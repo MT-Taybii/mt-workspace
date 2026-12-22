@@ -1,11 +1,12 @@
 const User = require('../models/user')
 const asyncHandler = require('../utils/asyncHandler')
 const AppError = require('../utils/AppError')
-const validator = require('validator')
 const crypto = require('crypto')
 const sendResponse = require('../utils/sendResponse')
 const { sendEmail } = require('../utils/email/emailService')
 const verificationEmail = require('../utils/email/templates/verificationEmail')
+const  { generateAccessToken } = require('../config/jwt')
+const { validateEmail } = require('../utils/validators/authValidator')
 
 const registerUser = asyncHandler(async (req, res) => {
 
@@ -29,16 +30,13 @@ const registerUser = asyncHandler(async (req, res) => {
 
     //4. normalize user input
     const normalizedName = name.trim()
-    const normalizedEmail = email.trim().toLowerCase()
 
-    //5. check empty fields
-    if (!normalizedName || !normalizedEmail) {
-        throw new AppError('Name and Email cannot be empty', 400)
-    }
+    //5. validate and normalize email
+    const normalizedEmail = validateEmail(email)
 
-    //6. validate email formate
-    if (!validator.isEmail(normalizedEmail)) {
-        throw new AppError('Please provide a valid email address', 400)
+    //6. check empty fields
+    if (!normalizedName) {
+        throw new AppError('Name cannot be empty', 400)
     }
 
     //7. check existing user
@@ -106,27 +104,8 @@ const resendVerificationEmail = asyncHandler(async (req, res) => {
     //1. get user email
     const { email } = req.body
 
-    //2. check required field
-    if (!email) {
-        throw new AppError('Email is required', 400)
-    }
-
-    //3. check email data type
-    if (typeof email !== 'string') {
-        throw new AppError('Email must be string', 400)
-    }
-
-    //4. normalize email
-    const normalizedEmail = email.trim().toLowerCase()
-
-    if (!normalizedEmail) {
-        throw new AppError('Email cannot be empty', 400)
-    }
-
-    //5. validate format
-    if (!validator.isEmail(normalizedEmail)) {
-        throw new AppError('Please provide a valid email address', 400)
-    }
+    // 2. validate and normalize email
+    const normalizedEmail = validateEmail(email)
 
     //6. find user by email
     const user = await User.findOne({
@@ -174,6 +153,25 @@ const resendVerificationEmail = asyncHandler(async (req, res) => {
         200,
         'If the account requires verification, an email will be sent.', null
     )
+})
+const loginUser = asyncHandler( async (req, res) => {
+
+    //1. get email and password
+    const { email, password } = req.body
+
+    //2. check required fields
+    if (!email || !password) {
+        throw new AppError('Email and password are required', 400)
+    }
+
+    //3. check data types
+    if (typeof email !== 'string' || typeof password !== 'string') {
+        throw new AppError('Email and password must be strings', 400)
+    }
+
+    
+    //4. validate and normalize email
+    const normalizedEmail = validateEmail(email)
 })
 const verifyEmail = asyncHandler(async (req, res) => {
     //1. get verification token URL
@@ -227,6 +225,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
 module.exports = {
     registerUser,
     verifyEmail,
-    resendVerificationEmail
+    resendVerificationEmail, 
+    loginUser
 }
 

@@ -25,8 +25,21 @@ const resendVerificationLimiter = rateLimit({
         data: null
     }
 })
+const verifyEmailLimiter = rateLimit({
+windowMs: 15 * 60 * 1000,
+limit: 10,
+standardHeaders: true,
+legacyHeaders: false,
+message: {
+    success: false,
+    statusCode: 429,
+    message: 'Too many email verification attempts. Please try again later.',
+    data: null
+}
+})
 
 module.exports = {
     registerLimiter,
-    resendVerificationLimiter
+    resendVerificationLimiter,
+    verifyEmailLimiter
 }
