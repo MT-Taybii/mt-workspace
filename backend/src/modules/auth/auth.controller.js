@@ -5,7 +5,7 @@ const crypto = require('crypto')
 const sendResponse = require('../utils/sendResponse')
 const { sendEmail } = require('../utils/email/emailService')
 const verificationEmail = require('../utils/email/templates/verificationEmail')
-const  { generateAccessToken } = require('../config/jwt')
+const  { generateAccessToken } = require('../routes/config/jwt')
 const { validateEmail } = require('../utils/validators/authValidator')
 
 const registerUser = asyncHandler(async (req, res) => {
