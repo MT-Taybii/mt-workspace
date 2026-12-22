@@ -64,20 +64,23 @@ Backend
 ```text
 mt-workspace/
 │
-├── backend/
-│   ├── config/
-│   │   └── db.js
-│   │
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
-│   ├── .env
-│   ├── .gitignore
-│   ├── package.json
-│   ├── package-lock.json
-│   └── server.js
-│
+backend/
+├── src/
+│   ├── config/          # App & DB configurations
+│   ├── controllers/     # Shared request handlers
+│   ├── infrastructure/  # External services & APIs
+│   ├── logs/            # Application & error logs
+│   ├── middleware/      # Auth, validation & error middlewares
+│   ├── modules/         # Feature modules (e.g., auth, health)
+│   ├── routes/          # Main API route definitions
+│   ├── shared/          # Reusable helpers & utilities
+│   ├── app.js           # Express app setup (middleware & routes)
+│   └── server.js        # Server entry point & port listener
+├── tests/               # Unit & integration tests
+├── .env                 # Environment secrets
+├── .env.example         # Sample environment variables
+├── package.json         # Project dependencies & scripts
+└── package-lock.json    # Dependency lockfile
 ├── frontend/
 │   ├── public/
 │   ├── src/
