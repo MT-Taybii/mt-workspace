@@ -1,6 +1,7 @@
 const express = require('express')
-const router = express.Router()
 const { getHealth } = require('./health.controller')
+
+const router = express.Router()
 
 const { 
     getHealth
