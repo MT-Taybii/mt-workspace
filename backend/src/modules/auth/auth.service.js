@@ -29,6 +29,7 @@ class AuthService {
             emailVerificationToken: hashedToken,
             emailVerificationExpires: verificationExpires
         })
+        
         const verificationUrl =
             `${process.env.API_BASE_URL}/api/auth/verify-email/${verificationToken}`
 
