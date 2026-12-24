@@ -10,10 +10,6 @@ const { notFound, errorHandler } = require('./middleware/errorMiddleware')
 const authRoutes = require('./routes/authRoutes')
 const { verifySMTP } = require('./utils/email/providers/smtpProvider')
 
-
-
-
-
 const app = express()
 const PORT = process.env.PORT || 5000
 
