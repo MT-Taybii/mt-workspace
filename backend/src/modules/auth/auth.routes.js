@@ -16,7 +16,7 @@ const router = express.Router()
 
 router.post('/register', registerLimiter, registerUser)
 
-router.post('login', loginUser)
+router.post('login', loginUser, loginUser)
 
 router.post(
     '/resend-verification',
