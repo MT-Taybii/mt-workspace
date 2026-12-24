@@ -26,7 +26,7 @@ class AuthValidation {
             typeof email !== 'string' ||
             typeof password !== 'string'
         ) {
-            throw new AppError('All feilds must be strings', 400)
+            throw new AppError('All fields must be strings', 400)
         }
 
         const normalizedName = name.trim()
