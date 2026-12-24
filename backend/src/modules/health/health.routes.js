@@ -1,9 +1,10 @@
 const express = require('express')
 const router = express.Router()
+const { getHealth } = require('./health.controller')
 
 const { 
     getHealth
-} = require('./health.controllers')
+} = require('./health.controller')
 
 router.get('/', getHealth)
 
