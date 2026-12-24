@@ -36,7 +36,7 @@ const registerUser = asyncHandler(async (req, res) => {
     }
 
     //7. check existing user
-    const user = await authService.register({
+    const result = await authService.register({
         name: normalizedName,
         email: normalizedEmail,
         password
@@ -47,11 +47,7 @@ const registerUser = asyncHandler(async (req, res) => {
         res,
         201,
         'User registered successfully',
-        {
-            id: user._id,
-            name: user.name,
-            email: user.email
-        }
+        result
     )
 })
 const resendVerificationEmail = asyncHandler(async (req, res) => {
