@@ -1,6 +1,7 @@
 const express = require('express')
+
 const {
-    registersUser,
+    registerUser,
     loginUser,
     resendVerificationEmail,
     verifyEmail
@@ -8,6 +9,7 @@ const {
 
 const {
     registerLimiter,
+    loginLimiter,
     resendVerificationLimiter,
     verifyEmailLimiter
 } = require('../../middleware/rateLimiters')
@@ -16,7 +18,7 @@ const router = express.Router()
 
 router.post('/register', registerLimiter, registerUser)
 
-router.post('login', loginUser, loginUser)
+router.post('/login', loginLimiter, loginUser)
 
 router.post(
     '/resend-verification',
