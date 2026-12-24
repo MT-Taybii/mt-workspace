@@ -1,0 +1,82 @@
+const validator = require('validator')
+const AppError = require('../../shared/utils/AppError')
+
+class AuthValidation {
+    validateEmail(email) {
+        if (!email || typeof email !== 'string') {
+            throw new AppError('Email is required', 400)
+        }
+
+        const normalizedEmail = email.trim().toLowerCase()
+
+        if (!validator.isEmail(normalizedEmail)) {
+            throw new AppError('Invalid email address', 400)
+        }
+
+        return normalizedEmail
+    }
+
+    validateRegisterInput({ name, email, password }) {
+        if (!name || !email || !password) {
+            throw new AppError('All fields are required', 400)
+        }
+
+        if (
+            typeof name !== 'string' ||
+            typeof email !== 'string' ||
+            typeof password !== 'string'
+        ) {
+            throw new AppError('All feilds must be strings', 400)
+        }
+
+        const normalizedName = name.trim()
+        const normalizedEmail = this.validateEmail(email)
+
+        if (!normalizedName) {
+            throw new AppError('Name cannot be empty', 400)
+        }
+
+        return {
+            name: normalizedName,
+            email: normalizedEmail,
+            password
+        }
+    }
+
+    validateLoginInput({ email, password }) {
+        if(!email || !password) {
+            throw new AppError('Email and password are required', 400)
+        }
+
+        if (
+            typeof email !== 'string' ||
+            typeof password !== 'string'
+        ) {
+            throw new AppError(
+                'Email and password must be strings',
+                400
+            )
+        }
+
+        const normalizedEmail = this.validateEmail(email)
+
+        return {
+            email: normalizedEmail,
+            password
+        }
+    }
+
+    validateVerificationToken(token) {
+        if (typeof token !== 'string' || !token) {
+            throw new AppError('Verification token is required', 400)
+        }
+
+        if (!/^[a-f0-9]{64}$/i.test(token)) {
+            throw new AppError('Invalid verification token', 400)
+        }
+
+        return token
+    }
+}
+
+module.exports = new AuthValidation()
