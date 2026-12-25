@@ -1,5 +1,12 @@
 const winston = require('winston')
 const path = require('path')
+const fs = require('fs')
+
+const logsDirectory = path.join(__dirname, '../../../logs')
+
+fs.mkdirSync(logsDirectory, { recursive: true })
+
+const errorLogFile = path.join(logsDirectory, 'error.log')
 
 const logger = winston.createLogger({
     level: 'error',
@@ -8,9 +15,10 @@ const logger = winston.createLogger({
         winston.format.timestamp(),
         winston.format.json()
         ),
+
         transports: [
         new winston.transports.File({
-            filename: path.join(__dirname, '../logs/error.log')
+            filename: errorLogFile
         })
     ]
 })
