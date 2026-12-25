@@ -1,50 +1,26 @@
-const AppError = require('../utils/AppError')
-const ApiResponse = require('../utils/ApiResponse')
-const logger = require('../utils/logger')
+const ApiResponse = require('../shared/utils/ApiResponse')
+const logger = require('../shared/utils/logger')
 
-const notFound = (req, res, next) => {
-    const error = new AppError(
-        `Route not found: ${req.originalUrl}`,
-        404
-    )
-
-    next(error)
-
-}
-
-const errorHandler = (error, req, res, next) => {
-
-
+const globalErrorHandler = (error, req, res, next) => {
     const statusCode = error.statusCode || 500
+
     logger.error({
-        message:error.message,
-        stack:error.stack,
-        statusCode: error.statusCode || 500,
+        message: error.message,
+        stack: error.stack,
+        statusCode,
         method: req.method,
         url: req.originalUrl
     })
 
-    if (process.env.NODE_ENV === 'development') {
-        return res.status(statusCode).json(
+    const isDevelopment = process.env.NODE_ENV === 'development'
 
-            new ApiResponse(
-
-                statusCode,
-                error.message || 'Internal Server Error'
-            )
-        )
-    }
+    const message = isDevelopment || statusCode < 500
+        ? error.message
+        : 'Internal Server Error'
 
     return res.status(statusCode).json(
-        new ApiResponse(
-            statusCode,
-            statusCode >= 500
-                ? 'Internal Server Error'
-                : error.message
-        )
+        new ApiResponse(statusCode, message)
     )
-
 }
 
-
-module.exports = { notFound, errorHandler }
+module.exports = globalErrorHandler
