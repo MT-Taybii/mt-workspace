@@ -2,7 +2,17 @@ const ApiResponse = require('../shared/utils/ApiResponse')
 const logger = require('../shared/utils/logger')
 
 const globalErrorHandler = (error, req, res, next) => {
-    const statusCode = error.statusCode || 500
+
+    if(res.headersSent){
+        return next(error)
+    }
+
+    const statusCode =
+        Number.isInteger(error.statusCode) &&
+        error.statusCode >= 400 &&
+        error.statusCode >= 599
+            ? error.statusCode
+            : 500
 
     logger.error({
         message: error.message,
