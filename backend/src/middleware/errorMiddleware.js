@@ -10,7 +10,7 @@ const globalErrorHandler = (error, req, res, next) => {
     const statusCode =
         Number.isInteger(error.statusCode) &&
         error.statusCode >= 400 &&
-        error.statusCode >= 599
+        error.statusCode <= 599
             ? error.statusCode
             : 500
 
