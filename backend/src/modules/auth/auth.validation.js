@@ -31,6 +31,7 @@ class AuthValidation {
 
         const normalizedName = name.trim()
         const normalizedEmail = this.validateEmail(email)
+        const validatedPassword = this.validatePassword(password)
 
         if (!normalizedName) {
             throw new AppError('Name cannot be empty', 400)
@@ -39,7 +40,7 @@ class AuthValidation {
         return {
             name: normalizedName,
             email: normalizedEmail,
-            password
+            password: validatedPassword
         }
     }
 
@@ -59,12 +60,28 @@ class AuthValidation {
         }
 
         const normalizedEmail = this.validateEmail(email)
+        const validatedPassword = this.validatePassword(password)
 
         return {
             email: normalizedEmail,
-            password
+            password: validatedPassword
         }
     }
+
+    validatePassword(password){
+        if (!password || typeof password !== 'string'){
+            throw new AppError('Password is required', 400)
+        }
+
+        if (Buffer.byteLength(password, 'utf8') > 72){
+            throw new AppError(
+                'Password cannot exceed 72 bytes',
+                400
+            )
+        }
+        return password
+    }
+
 
     validateVerificationToken(token) {
         if (typeof token !== 'string' || !token) {
