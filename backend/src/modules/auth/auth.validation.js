@@ -97,4 +97,3 @@ class AuthValidation {
 }
 
 module.exports = new AuthValidation()
-module.exports = new AuthValidation()
