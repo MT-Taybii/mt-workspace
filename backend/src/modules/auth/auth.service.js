@@ -29,18 +29,23 @@ class AuthService {
             emailVerificationToken: hashedToken,
             emailVerificationExpires: verificationExpires
         })
-        
+
         const verificationUrl =
             `${process.env.API_BASE_URL}/api/auth/verify-email/${verificationToken}`
 
         const html = verificationEmail(name, verificationUrl)
 
-        await sendEmail({
-            email,
-            subject: 'Verify Your MT Workspace Account',
-            html
-        })
-
+        try {
+            await sendEmail({
+                email,
+                subject: 'Verify Your MT Workspace Account',
+                html
+            })
+        } catch (error) {
+            await authRepository.deleteUserById(user._id)
+            throw error
+        }
+        
         return {
             id: user._id,
             name: user.name,
@@ -51,30 +56,32 @@ class AuthService {
     async resendVerificationEmail(email) {
         const user = await authRepository.findByEmail(email)
 
-        if (user && !user.isEmailVerified) {
-            const verificationToken = crypto.randomBytes(32).toString('hex')
-
-            const hashedToken = crypto
-                .createHash('sha256')
-                .update(verificationToken)
-                .digest('hex')
-
-            user.emailVerificationToken = hashedToken
-            user.emailVerificationExpires = Date.now() + 10 * 60 * 1000
-
-            await authRepository.updateUser(user)
-
-            const verificationUrl =
-                `${process.env.API_BASE_URL}/api/auth/verify-email/${verificationToken}`
-
-            const html = verificationEmail(user.name, verificationUrl)
-
-            await sendEmail({
-                email,
-                subject: 'Verify Your MT Workspace Account',
-                html
-            })
+        if (!user || user.isEmailVerified) {
+            return
         }
+
+        const verificationToken = crypto.randomBytes(32).toString('hex')
+
+        const hashedToken = crypto
+            .createHash('sha256')
+            .update(verificationToken)
+            .digest('hex')
+
+        const verificationUrl =
+            `${process.env.API_BASE_URL}/api/auth/verify-email/${verificationToken}`
+
+        const html = verificationEmail(user.name, verificationUrl)
+
+        await sendEmail({
+            email,
+            subject: 'Verify Your MT Workspace Account',
+            html
+        })
+
+        user.emailVerificationToken = hashedToken
+        user.emailVerificationExpires = Date.now() + 10 * 60 * 1000
+
+        await authRepository.updateUser(user)
     }
 
     async verifyEmail(token) {

@@ -6,8 +6,7 @@ const cookieParser = require('cookie-parser')
 const authRoutes = require('./modules/auth/auth.routes')
 const healthRoutes = require('./modules/health/health.routes')
 const AppError = require('./shared/utils/AppError')
-const globalErrorHandler = require('./middleware/errorMiddleware')
-
+const errorHandler = require('./middleware/errorHandler')
 
 const app = express()
 
@@ -34,6 +33,6 @@ app.use((req, res, next) => {
     )
 })
 
-app.use(globalErrorHandler)
+app.use(errorHandler)
 
 module.exports = app

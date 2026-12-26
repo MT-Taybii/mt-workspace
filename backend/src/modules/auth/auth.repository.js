@@ -23,6 +23,10 @@ class AuthRepository {
     async updateUser(user){
         return await user.save()
     }
+
+    async deleteUserById(userId) {
+        return await User.findByIdAndDelete(userId)
+    }
 }
 
 module.exports = new AuthRepository
