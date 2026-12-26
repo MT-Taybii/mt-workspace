@@ -73,6 +73,13 @@ class AuthValidation {
             throw new AppError('Password is required', 400)
         }
 
+        if (password.length < 8){
+            throw new AppError(
+                'Password must be at least 8 characters long',
+                400
+            )
+        }
+
         if (Buffer.byteLength(password, 'utf8') > 72){
             throw new AppError(
                 'Password cannot exceed 72 bytes',
