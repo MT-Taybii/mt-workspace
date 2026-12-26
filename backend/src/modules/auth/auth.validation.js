@@ -31,7 +31,7 @@ class AuthValidation {
 
         const normalizedName = name.trim()
         const normalizedEmail = this.validateEmail(email)
-        const validatedPassword = this.validatePassword(password)
+        const validatedPassword = this.validatePassword(password, true)
 
         if (!normalizedName) {
             throw new AppError('Name cannot be empty', 400)
@@ -68,12 +68,12 @@ class AuthValidation {
         }
     }
 
-    validatePassword(password){
+    validatePassword(password, isRegistration = false){
         if (!password || typeof password !== 'string'){
             throw new AppError('Password is required', 400)
         }
 
-        if (password.length < 8){
+        if (isRegistration && password.length < 8){
             throw new AppError(
                 'Password must be at least 8 characters long',
                 400
