@@ -1,10 +1,10 @@
+
 const crypto = require('crypto')
 const AppError = require('../../shared/utils/AppError')
 const authRepository = require('./auth.repository')
 const { generateAccessToken } = require('../../config/jwt')
 const { sendEmail } = require('../../shared/utils/email/emailService')
 const verificationEmail = require('../../shared/utils/email/templates/verificationEmail')
-
 
 class AuthService {
     async register({ name, email, password }) {
@@ -20,32 +20,45 @@ class AuthService {
             .update(verificationToken)
             .digest('hex')
 
-        const verificationExpires = Date.now() + 10 * 60 * 1000
+        const verificationExpires = new Date(Date.now() + 10 * 60 * 1000)
 
-        const user = await authRepository.createUser({
-            name,
-            email,
-            password,
-            emailVerificationToken: hashedToken,
-            emailVerificationExpires: verificationExpires
-        })
-
-        const verificationUrl =
-            `${process.env.API_BASE_URL}/api/auth/verify-email/${verificationToken}`
-
-        const html = verificationEmail(name, verificationUrl)
+        let user
 
         try {
+            user = await authRepository.createUser({
+                name,
+                email,
+                password,
+                emailVerificationToken: hashedToken,
+                emailVerificationExpires: verificationExpires
+            })
+
+            const verificationUrl =
+                `${process.env.API_BASE_URL}/api/auth/verify-email/${verificationToken}`
+
+            const html = verificationEmail(name, verificationUrl)
+
             await sendEmail({
                 email,
                 subject: 'Verify Your MT Workspace Account',
                 html
             })
         } catch (error) {
-            await authRepository.deleteUserById(user._id)
+            if (error.code === 11000) {
+                throw new AppError('Email is already registered', 409)
+            }
+
+            if (user?._id) {
+                try {
+                    await authRepository.deleteUserById(user._id)
+                } catch (cleanupError) {
+                    console.error('Registration cleanup failed:', cleanupError)
+                }
+            }
+
             throw error
         }
-        
+
         return {
             id: user._id,
             name: user.name,
@@ -60,6 +73,9 @@ class AuthService {
             return
         }
 
+        const previousToken = user.emailVerificationToken
+        const previousExpiry = user.emailVerificationExpires
+
         const verificationToken = crypto.randomBytes(32).toString('hex')
 
         const hashedToken = crypto
@@ -72,16 +88,29 @@ class AuthService {
 
         const html = verificationEmail(user.name, verificationUrl)
 
-        await sendEmail({
-            email,
-            subject: 'Verify Your MT Workspace Account',
-            html
-        })
-
         user.emailVerificationToken = hashedToken
-        user.emailVerificationExpires = Date.now() + 10 * 60 * 1000
+        user.emailVerificationExpires = new Date(Date.now() + 10 * 60 * 1000)
 
         await authRepository.updateUser(user)
+
+        try {
+            await sendEmail({
+                email,
+                subject: 'Verify Your MT Workspace Account',
+                html
+            })
+        } catch (error) {
+            user.emailVerificationToken = previousToken
+            user.emailVerificationExpires = previousExpiry
+
+            try {
+                await authRepository.updateUser(user)
+            } catch (rollbackError) {
+                console.error('Verification token rollback failed:', rollbackError)
+            }
+
+            throw error
+        }
     }
 
     async verifyEmail(token) {
