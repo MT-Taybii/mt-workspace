@@ -1,6 +1,9 @@
 const asyncHandler = require('../../shared/utils/asyncHandler')
 const sendResponse = require('../../shared/utils/sendResponse')
 const authValidation = require('./auth.validation')
+const {
+    REFRESH_TOKEN_EXPIRY_MS
+} = require('./auth.constants')
 const authService = require('./auth.service')
 
 const registerUser = asyncHandler(async (req, res) => {
@@ -40,13 +43,26 @@ const loginUser = asyncHandler(async (req, res) => {
 
     const result = await authService.login(loginData)
 
+    const { refreshToken, ...responseData } = result
+
+    res.cookie('refreshToken', refreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: REFRESH_TOKEN_EXPIRY_MS,
+        path: '/api/auth'
+    })
+
     return sendResponse(
         res,
         200,
         'Login successful',
-        result
+        responseData
     )
+
 })
+
+
 
 const verifyEmail = asyncHandler(async (req, res) => {
     const token = authValidation.validateVerificationToken(

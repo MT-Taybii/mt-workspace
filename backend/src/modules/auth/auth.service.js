@@ -2,7 +2,17 @@
 const crypto = require('crypto')
 const AppError = require('../../shared/utils/AppError')
 const authRepository = require('./auth.repository')
-const { generateAccessToken } = require('../../config/jwt')
+
+const { 
+    generateAccessToken,
+    generateRefreshToken,
+    hashRefreshToken
+ } = require('../../config/jwt')
+
+ const {
+    REFRESH_TOKEN_EXPIRY_MS
+ } = require('./auth.constants')
+ 
 const { sendEmail } = require('../../shared/utils/email/emailService')
 const verificationEmail = require('../../shared/utils/email/templates/verificationEmail')
 
@@ -154,8 +164,23 @@ class AuthService {
 
         const accessToken = generateAccessToken(user._id)
 
+        const refreshToken = generateRefreshToken()
+
+        const hashedRefreshToken = hashRefreshToken(refreshToken)
+
+        const refreshTokenExpires = new Date(
+            Date.now() + REFRESH_TOKEN_EXPIRY_MS
+        )
+
+        await authRepository.saveRefreshToken(
+            user._id,
+            hashedRefreshToken,
+            refreshTokenExpires
+        )
+
         return {
             accessToken,
+            refreshToken,
             user: {
                 id: user._id,
                 name: user.name,
