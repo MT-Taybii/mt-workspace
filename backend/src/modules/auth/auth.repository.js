@@ -20,6 +20,37 @@ class AuthRepository {
         }).select('+emailVerificationToken +emailVerificationExpires')
     }
 
+    async saveRefreshToken(userId, hashedToken, expiresAt){
+        return await User.findByIdAndUpdate(
+            userId,
+            {
+            refreshToken: hashedToken,
+            refreshTokenExpires: expiresAt
+            },
+            { returnDocument: 'after'}
+        )
+    }
+
+    async findByRefreshToken(hashedToken) {
+        return await User.findOne ({  
+            refreshToken: hashedToken,
+            refreshTokenExpires: { $gt: Date.now() }
+    })
+    }
+
+    async revokeRefreshToken(hashedToken) {
+        return await User.findOneAndUpdate(
+            { refreshToken: hashedToken },
+            {
+                $unset: {
+                    refreshToken: 1,
+                    refreshTokenExpires: 1
+                }
+            },
+            { returnDocument: 'after'}
+        )
+    }
+
     async updateUser(user){
         return await user.save()
     }
