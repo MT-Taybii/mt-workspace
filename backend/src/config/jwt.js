@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken')
+const crypto = require('crypto')
 
 const generateAccessToken = (userId) => {
     return jwt.sign(
@@ -16,7 +17,20 @@ const verifyAccessToken = (token) => {
     )
 }
 
+const generateRefreshToken = () => {
+    return crypto.randomBytes(64).toString('hex')
+}
+
+const hashRefreshToken = ( token ) => {
+    return crypto
+        .createHash('sha256')
+        .update(token)
+        .digest('hex')
+}
+
 module.exports = {
     generateAccessToken,
-    verifyAccessToken
+    verifyAccessToken,
+    generateRefreshToken,
+    hashRefreshToken
 }
