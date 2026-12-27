@@ -189,6 +189,34 @@ class AuthService {
             }
         }
     }
+
+    async refreshAccessToken(refreshToken){
+    if(!refreshToken){
+        throw new AppError('Refresh token is required', 401)
+    }
+
+    const hashedToken = hashRefreshToken(refreshToken)
+
+    const user = await authRepository.findByRefreshToken(
+        hashedToken
+    )
+
+    if (!user) {
+        throw new AppError('Invalid refresh token', 401)
+    }
+
+    if(!user.isActive || !user.isEmailVerified){
+        throw new AppError('Account is not allowed', 403)
+    }
+
+    const accessToken = generateAccessToken(user._id)
+
+    return {
+        accessToken
+    }
+    
+}
+
 }
 
 module.exports = new AuthService()
