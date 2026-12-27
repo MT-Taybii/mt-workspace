@@ -46,6 +46,16 @@ const userSchema = new mongoose.Schema({
         select: false
     },
 
+    refreshToken: {
+        type: String,
+        select: false
+    },
+
+    refreshTokenExpires: {
+        type: Date,
+        select: false
+    },
+
     isActive: {
         type: Boolean,
         default: true
