@@ -6,7 +6,8 @@ const {
     resendVerificationEmail,
     verifyEmail,
     refreshAccessToken,
-    logoutUser
+    logoutUser,
+    getMe
 } = require('./auth.controller')
 
 const {
@@ -15,6 +16,8 @@ const {
     resendVerificationLimiter,
     verifyEmailLimiter
 } = require('../../middleware/rateLimiters')
+
+const authenticate = require('../../middleware/authenticate')
 
 const router = express.Router()
 
@@ -31,6 +34,8 @@ router.post(
 router.post('/refresh', refreshAccessToken)
 
 router.post('/logout', logoutUser)
+
+router.get('/me', authenticate, getMe)
 
 router.get(
     '/verify-email/:token',
