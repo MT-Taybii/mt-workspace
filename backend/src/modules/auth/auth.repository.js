@@ -9,6 +9,18 @@ class AuthRepository {
         return await User.findOne({ email })
     }
 
+    async findByEmailWithVerification(email) {
+        return await User.findOne({ email }).select(
+            '+emailVerificationToken +emailVerificationExpires'
+        )
+    }
+
+    async findByEmailWithOtp(email) {
+        return await User.findOne({ email }).select(
+            '+emailVerificationOtp +emailVerificationOtpExpires +emailVerificationOtpAttempts'
+        )
+    }
+
     async findById(userId) {
         return await User.findById(userId)
     }
