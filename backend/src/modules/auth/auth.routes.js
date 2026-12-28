@@ -5,7 +5,8 @@ const {
     loginUser,
     resendVerificationEmail,
     verifyEmail,
-    refreshAccessToken
+    refreshAccessToken,
+    logoutUser
 } = require('./auth.controller')
 
 const {
@@ -28,6 +29,8 @@ router.post(
 )
 
 router.post('/refresh', refreshAccessToken)
+
+router.post('/logout', logoutUser)
 
 router.get(
     '/verify-email/:token',

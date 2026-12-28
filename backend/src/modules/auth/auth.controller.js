@@ -76,6 +76,26 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
         )
     })
 
+    const logoutUser = asyncHandler(async (req, res) =>{
+        const refreshToken = req.cookies?.refreshToken
+
+        await authService.logout(refreshToken)
+
+        res.clearCookie('refreshToken', {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'strict',
+            path: '/api/auth'
+        })
+
+        return sendResponse(
+            res,
+            200,
+            'Logged out successfully',
+            null
+        )
+    })
+
 
 const verifyEmail = asyncHandler(async (req, res) => {
     const token = authValidation.validateVerificationToken(
@@ -97,5 +117,6 @@ module.exports = {
     verifyEmail,
     resendVerificationEmail,
     loginUser,
-    refreshAccessToken
+    refreshAccessToken,
+    logoutUser
 }
