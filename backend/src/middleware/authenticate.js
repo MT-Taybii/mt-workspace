@@ -1,5 +1,5 @@
 const authRepository = require('../modules/auth/auth.repository')
-const { verifyAccessToken } = require('../shared/utils/jwt')
+const { verifyAccessToken } = require('../config/jwt')
 const AppError = require('../shared/utils/AppError')
 const asyncHandler = require('../shared/utils/asyncHandler')
 
