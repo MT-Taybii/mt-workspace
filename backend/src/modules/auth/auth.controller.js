@@ -62,39 +62,39 @@ const loginUser = asyncHandler(async (req, res) => {
 
 })
 const refreshAccessToken = asyncHandler(async (req, res) => {
-        const refreshToken = req.cookies?.refreshToken
+    const refreshToken = req.cookies?.refreshToken
 
-        const result = await authService.refreshAccessToken(
-            refreshToken
-        )
+    const result = await authService.refreshAccessToken(
+        refreshToken
+    )
 
-        return sendResponse(
-            res,
-            200,
-            'Access token refreshed successfully',
-            result
-        )
+    return sendResponse(
+        res,
+        200,
+        'Access token refreshed successfully',
+        result
+    )
+})
+
+const logoutUser = asyncHandler(async (req, res) => {
+    const refreshToken = req.cookies?.refreshToken
+
+    await authService.logout(refreshToken)
+
+    res.clearCookie('refreshToken', {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        path: '/api/auth'
     })
 
-    const logoutUser = asyncHandler(async (req, res) =>{
-        const refreshToken = req.cookies?.refreshToken
-
-        await authService.logout(refreshToken)
-
-        res.clearCookie('refreshToken', {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'strict',
-            path: '/api/auth'
-        })
-
-        return sendResponse(
-            res,
-            200,
-            'Logged out successfully',
-            null
-        )
-    })
+    return sendResponse(
+        res,
+        200,
+        'Logged out successfully',
+        null
+    )
+})
 
 
 const verifyEmail = asyncHandler(async (req, res) => {
@@ -112,11 +112,29 @@ const verifyEmail = asyncHandler(async (req, res) => {
     )
 })
 
+const getMe = asyncHandler(async (req, res) =>{
+    const user = req.user
+
+    return sendResponse(
+        res,
+        200,
+        'User profile fetched successfully',
+        {
+            id: user._id,
+            name: user.name,
+            email: user.email,
+            role: user.role,
+            isEmailVerified: user.isEmailVerified
+        }
+    )
+})
+
 module.exports = {
     registerUser,
     verifyEmail,
     resendVerificationEmail,
     loginUser,
     refreshAccessToken,
-    logoutUser
+    logoutUser,
+    getMe
 }
