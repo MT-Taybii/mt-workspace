@@ -61,7 +61,20 @@ const loginUser = asyncHandler(async (req, res) => {
     )
 
 })
+const refreshAccessToken = asyncHandler(async (req, res) => {
+        const refreshToken = req.cookies?.refreshToken
 
+        const result = await authService.refreshAccessToken(
+            refreshToken
+        )
+
+        return sendResponse(
+            res,
+            200,
+            'Access token refreshed successfully',
+            result
+        )
+    })
 
 
 const verifyEmail = asyncHandler(async (req, res) => {
@@ -83,5 +96,6 @@ module.exports = {
     registerUser,
     verifyEmail,
     resendVerificationEmail,
-    loginUser
+    loginUser,
+    refreshAccessToken
 }
