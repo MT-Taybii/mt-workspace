@@ -129,6 +129,21 @@ const getMe = asyncHandler(async (req, res) =>{
     )
 })
 
+const verifyEmailOtp = asyncHandler(async (req, res) => {
+    const otpData = authValidation.validateEmailOtp(
+        req.body || {}
+    )
+
+    const result = await authService.verifyEmailOtp(otpData)
+
+    return sendResponse(
+        res, 
+        200,
+        'Email verified successfully',
+        result
+    )
+})
+
 module.exports = {
     registerUser,
     verifyEmail,
@@ -136,5 +151,6 @@ module.exports = {
     loginUser,
     refreshAccessToken,
     logoutUser,
-    getMe
+    getMe,
+    verifyEmailOtp
 }
