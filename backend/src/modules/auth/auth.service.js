@@ -27,7 +27,7 @@ class AuthService {
 
     hashEmailOtp(email, otp) {
         return crypto
-            .createHmac('sha256', process.env.EMAIl_OTP_SECRET)
+            .createHmac('sha256', process.env.EMAIL_OTP_SECRET)
             .update(`${email}:${otp}`)
             .digest('hex')
     }
@@ -44,6 +44,10 @@ class AuthService {
             .update(verificationToken)
             .digest('hex')
 
+        
+        const otp = this.generateEmailOtp()
+        const hashedOtp = this.hashEmailOtp(email, otp)
+
         const verificationExpires = new Date(Date.now() + 10 * 60 * 1000)
 
         let user
@@ -54,13 +58,18 @@ class AuthService {
                 email,
                 password,
                 emailVerificationToken: hashedToken,
-                emailVerificationExpires: verificationExpires
+                emailVerificationExpires: verificationExpires,
+                emailVerificationOtp: hashedOtp,
+                emailVerificationOtpExpires: new Date(
+                    Date.now() + EMAIL_OTP_EXPIRY_MS
+                ),
+                emailVerificationOtpAttempts: 0
             })
 
             const verificationUrl =
                 `${process.env.API_BASE_URL}/api/auth/verify-email/${verificationToken}`
 
-            const html = verificationEmail(name, verificationUrl)
+            const html = verificationEmail(name, verificationUrl, otp)
 
             await sendEmail({
                 email,

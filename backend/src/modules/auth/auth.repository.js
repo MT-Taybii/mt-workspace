@@ -9,15 +9,19 @@ class AuthRepository {
         return await User.findOne({ email })
     }
 
-    async findByEmailWithVerification(email) {
-        return await User.findOne({ email }).select(
-            '+emailVerificationToken +emailVerificationExpires'
-        )
-    }
 
     async findByEmailWithOtp(email) {
         return await User.findOne({ email }).select(
-            '+emailVerificationOtp +emailVerificationOtpExpires +emailVerificationOtpAttempts'
+            '+emailVerificationOtp +emailVerificationOtpExpires ' +
+            '+emailVerificationOtpAttempts'
+        )
+    }
+
+    async findByEmailWithVerification(email) {
+        return await User.findOne({ email }).select(
+            '+emailVerificationToken +emailVerificationExpires ' +
+            '+emailVerificationOtp +emailVerificationOtpExpires ' +
+            '+emailVerificationOtpAttempts'
         )
     }
 
@@ -25,7 +29,7 @@ class AuthRepository {
         return await User.findById(userId)
     }
 
-    async findByEmailWithPassword(email){
+    async findByEmailWithPassword(email) {
         return await User.findOne({ email }).select('+password')
     }
 
@@ -36,22 +40,22 @@ class AuthRepository {
         }).select('+emailVerificationToken +emailVerificationExpires')
     }
 
-    async saveRefreshToken(userId, hashedToken, expiresAt){
+    async saveRefreshToken(userId, hashedToken, expiresAt) {
         return await User.findByIdAndUpdate(
             userId,
             {
-            refreshToken: hashedToken,
-            refreshTokenExpires: expiresAt
+                refreshToken: hashedToken,
+                refreshTokenExpires: expiresAt
             },
-            { returnDocument: 'after'}
+            { returnDocument: 'after' }
         )
     }
 
     async findByRefreshToken(hashedToken) {
-        return await User.findOne ({  
+        return await User.findOne({
             refreshToken: hashedToken,
             refreshTokenExpires: { $gt: Date.now() }
-    })
+        })
     }
 
     async revokeRefreshToken(hashedToken) {
@@ -63,11 +67,11 @@ class AuthRepository {
                     refreshTokenExpires: 1
                 }
             },
-            { returnDocument: 'after'}
+            { returnDocument: 'after' }
         )
     }
 
-    async updateUser(user){
+    async updateUser(user) {
         return await user.save()
     }
 
