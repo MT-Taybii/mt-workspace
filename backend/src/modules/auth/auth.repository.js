@@ -9,6 +9,10 @@ class AuthRepository {
         return await User.findOne({ email })
     }
 
+    async findId(userId){
+        return await User.findById(userId)
+    }
+
     async findByEmailWithPassword(email){
         return await User.findOne({ email }).select('+password')
     }
