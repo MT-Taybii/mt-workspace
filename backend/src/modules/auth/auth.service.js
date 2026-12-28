@@ -10,13 +10,27 @@ const {
 } = require('../../config/jwt')
 
 const {
-    REFRESH_TOKEN_EXPIRY_MS
+    REFRESH_TOKEN_EXPIRY_MS,
+    EMAIL_OTP_EXPIRY_MS,
+    EMAIL_OTP_MAX_ATTEMPTS
 } = require('./auth.constants')
 
 const { sendEmail } = require('../../shared/utils/email/emailService')
 const verificationEmail = require('../../shared/utils/email/templates/verificationEmail')
 
 class AuthService {
+    generateEmailOtp() {
+        return crypto.randomInt(0, 1000000)
+            .toString()
+            .padStart(6, '0')
+    }
+
+    hashEmailOtp(email, otp) {
+        return crypto
+            .createHmac('sha256', process.env.EMAIl_OTP_SECRET)
+            .update(`${email}:${otp}`)
+            .digest('hex')
+    }
     async register({ name, email, password }) {
         const existingUser = await authRepository.findByEmail(email)
 
@@ -77,7 +91,7 @@ class AuthService {
     }
 
     async resendVerificationEmail(email) {
-        const user = await authRepository.findByEmail(email)
+        const user = await authRepository.findByEmailWithVerification(email)
 
         if (!user || user.isEmailVerified) {
             return
