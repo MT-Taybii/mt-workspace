@@ -3,16 +3,16 @@ const crypto = require('crypto')
 const AppError = require('../../shared/utils/AppError')
 const authRepository = require('./auth.repository')
 
-const { 
+const {
     generateAccessToken,
     generateRefreshToken,
     hashRefreshToken
- } = require('../../config/jwt')
+} = require('../../config/jwt')
 
- const {
+const {
     REFRESH_TOKEN_EXPIRY_MS
- } = require('./auth.constants')
- 
+} = require('./auth.constants')
+
 const { sendEmail } = require('../../shared/utils/email/emailService')
 const verificationEmail = require('../../shared/utils/email/templates/verificationEmail')
 
@@ -190,33 +190,41 @@ class AuthService {
         }
     }
 
-    async refreshAccessToken(refreshToken){
-    if(!refreshToken){
-        throw new AppError('Refresh token is required', 401)
+    async refreshAccessToken(refreshToken) {
+        if (!refreshToken) {
+            throw new AppError('Refresh token is required', 401)
+        }
+
+        const hashedToken = hashRefreshToken(refreshToken)
+
+        const user = await authRepository.findByRefreshToken(
+            hashedToken
+        )
+
+        if (!user) {
+            throw new AppError('Invalid refresh token', 401)
+        }
+
+        if (!user.isActive || !user.isEmailVerified) {
+            throw new AppError('Account is not allowed', 403)
+        }
+
+        const accessToken = generateAccessToken(user._id)
+
+        return {
+            accessToken
+        }
     }
 
-    const hashedToken = hashRefreshToken(refreshToken)
+    async logout(refreshToken) {
+        if (!refreshToken) {
+            return
+        }
 
-    const user = await authRepository.findByRefreshToken(
-        hashedToken
-    )
+        const hashedToken = hashRefreshToken(refreshToken)
 
-    if (!user) {
-        throw new AppError('Invalid refresh token', 401)
+        await authRepository.revokeRefreshToken(hashedToken)
     }
-
-    if(!user.isActive || !user.isEmailVerified){
-        throw new AppError('Account is not allowed', 403)
-    }
-
-    const accessToken = generateAccessToken(user._id)
-
-    return {
-        accessToken
-    }
-    
-}
-
 }
 
 module.exports = new AuthService()
