@@ -108,6 +108,9 @@ class AuthService {
 
         const previousToken = user.emailVerificationToken
         const previousExpiry = user.emailVerificationExpires
+        const previousOtp = user.emailVerificationOtp
+        const previousOtpExpiry = user.emailVerificationOtpExpires
+        const previousOtpAttempts = user.emailVerificationOtpAttempts
 
         const verificationToken = crypto.randomBytes(32).toString('hex')
 
@@ -115,14 +118,23 @@ class AuthService {
             .createHash('sha256')
             .update(verificationToken)
             .digest('hex')
-
+        
+        const otp = this.generateEmailOtp()
+        const hashedOtp = this.hashEmailOtp(email, otp)
+        
         const verificationUrl =
             `${process.env.API_BASE_URL}/api/auth/verify-email/${verificationToken}`
 
-        const html = verificationEmail(user.name, verificationUrl)
+        const html = verificationEmail(user.name, verificationUrl, otp)
 
         user.emailVerificationToken = hashedToken
         user.emailVerificationExpires = new Date(Date.now() + 10 * 60 * 1000)
+
+        user.emailVerificationOtp = hashedOtp
+        user.emailVerificationOtpExpires = new Date(
+            Date.now() + EMAIL_OTP_EXPIRY_MS
+        )
+        user.emailVerificationOtpAttempts = 0
 
         await authRepository.updateUser(user)
 
@@ -136,10 +148,16 @@ class AuthService {
             user.emailVerificationToken = previousToken
             user.emailVerificationExpires = previousExpiry
 
+            user.emailVerificationOtp = previousOtp
+            user.emailVerificationOtpExpires = previousOtpExpiry
+            user.emailVerificationOtpAttempts = previousOtpAttempts
+
             try {
                 await authRepository.updateUser(user)
             } catch (rollbackError) {
-                console.error('Verification token rollback failed:', rollbackError)
+                console.error(
+                    'Verification token rollback failed:',
+                    rollbackError)
             }
 
             throw error
