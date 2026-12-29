@@ -7,13 +7,15 @@ const {
     verifyEmail,
     refreshAccessToken,
     logoutUser,
-    getMe
+    getMe,
+    verifyEmailOtp
 } = require('./auth.controller')
 
 const {
     registerLimiter,
     loginLimiter,
-    resendVerificationLimiter,
+    resendVerificationIpLimiter,
+    resendVerificationEmailLimiter,
     verifyEmailLimiter
 } = require('../../middleware/rateLimiters')
 
@@ -27,13 +29,20 @@ router.post('/login', loginLimiter, loginUser)
 
 router.post(
     '/resend-verification',
-    resendVerificationLimiter,
+    resendVerificationIpLimiter,
+    resendVerificationEmailLimiter,
     resendVerificationEmail
 )
 
 router.post('/refresh', refreshAccessToken)
 
 router.post('/logout', logoutUser)
+
+router.post(
+    '/verify-email-otp',
+    verifyEmailLimiter,
+    verifyEmailOtp
+)
 
 router.get('/me', authenticate, getMe)
 

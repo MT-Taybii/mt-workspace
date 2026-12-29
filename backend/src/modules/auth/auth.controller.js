@@ -112,7 +112,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
     )
 })
 
-const getMe = asyncHandler(async (req, res) =>{
+const getMe = asyncHandler(async (req, res) => {
     const user = req.user
 
     return sendResponse(
@@ -137,7 +137,7 @@ const verifyEmailOtp = asyncHandler(async (req, res) => {
     const result = await authService.verifyEmailOtp(otpData)
 
     return sendResponse(
-        res, 
+        res,
         200,
         'Email verified successfully',
         result

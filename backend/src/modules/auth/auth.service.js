@@ -44,7 +44,7 @@ class AuthService {
             .update(verificationToken)
             .digest('hex')
 
-        
+
         const otp = this.generateEmailOtp()
         const hashedOtp = this.hashEmailOtp(email, otp)
 
@@ -118,10 +118,10 @@ class AuthService {
             .createHash('sha256')
             .update(verificationToken)
             .digest('hex')
-        
+
         const otp = this.generateEmailOtp()
         const hashedOtp = this.hashEmailOtp(email, otp)
-        
+
         const verificationUrl =
             `${process.env.API_BASE_URL}/api/auth/verify-email/${verificationToken}`
 
@@ -179,12 +179,72 @@ class AuthService {
         user.isEmailVerified = true
         user.emailVerificationToken = undefined
         user.emailVerificationExpires = undefined
+        user.emailVerificationOtp = undefined
+        user.emailVerificationOtpExpires = undefined
+        user.emailVerificationOtpAttempts = undefined
 
         await authRepository.updateUser(user)
 
         return {
             email: user.email,
             isEmailVerified: user.isEmailVerified
+        }
+    }
+
+    async verifyEmailOtp({ email, otp }) {
+        const user = await authRepository.findByEmailWithOtp(email)
+
+        console.log('OTP Expiry:', user?.emailVerificationOtpExpires)
+        console.log('Current Time:', new Date())
+        console.log(
+            'Is Expired:',
+            user?.emailVerificationOtpExpires <= new Date()
+        )
+
+        if (!user) {
+            throw new AppError('Invalid email or OTP', 400)
+        }
+
+        if (user.isEmailVerified) {
+            throw new AppError('Email is already verified', 400)
+        }
+
+        if (!user.emailVerificationOtp || !user.emailVerificationOtpExpires) {
+            throw new AppError('OTP is invalid or expired', 400)
+        }
+
+        if (user.emailVerificationOtpExpires <= new Date()) {
+            throw new AppError('OTP has Expired', 400)
+        }
+
+        if (user.emailVerificationOtpAttempts >= EMAIL_OTP_MAX_ATTEMPTS) {
+            throw new AppError('Maximum OTP attempts exceeded', 429)
+        }
+
+        const hashedOtp = this.hashEmailOtp(email, otp)
+
+        if (hashedOtp !== user.emailVerificationOtp) {
+            await authRepository.incrementOtpAttempts(
+                user._id,
+                user.emailVerificationOtp
+            )
+
+            throw new AppError('Invalid email or OTP', 400)
+
+        }
+
+        const verifiedUser = await authRepository.verifyUserEmailByOtp(
+            user._id,
+            hashedOtp
+        )
+
+        if (!verifiedUser) {
+            throw new AppError('OTP is invalid, expired or already used', 400)
+        }
+
+        return {
+            email: verifiedUser.email,
+            isEmailVerified: verifiedUser.isEmailVerified
         }
     }
 
