@@ -68,7 +68,7 @@ class AuthValidation {
         }
     }
 
-    validatePassword(password, isRegistration = false){
+    validatePassword(password, isRegistration = false) {
         if (!password || typeof password !== 'string'){
             throw new AppError('Password is required', 400)
         }
@@ -80,7 +80,7 @@ class AuthValidation {
             )
         }
 
-        if (Buffer.byteLength(password, 'utf8') > 72){
+        if (Buffer.byteLength(password, 'utf8') > 72) {
             throw new AppError(
                 'Password cannot exceed 72 bytes',
                 400
@@ -100,6 +100,18 @@ class AuthValidation {
         }
 
         return token
+    }
+    validateEmailOtp({ email, otp }) {
+        const normalizedEmail = this.validateEmail(email)
+
+        if (typeof otp !== 'string' || !/^\d{6}$/.test(otp)) {
+            throw new AppError('OTP must be exact 6 digits', 400)
+        }
+
+        return {
+            email: normalizedEmail,
+            otp
+        }
     }
 }
 
