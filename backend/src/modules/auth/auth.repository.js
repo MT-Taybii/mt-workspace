@@ -17,6 +17,52 @@ class AuthRepository {
         )
     }
 
+    async incrementOtpAttempts(userId, hashedOtp) {
+        return await User.findOneAndUpdate(
+            {
+                _id: userId,
+                emailVerificationOtp: hashedOtp,
+                emailVerificationOtpExpires: { $gt: Date.now() },
+                emailVerificationOtpAttempts: { $lt: 5 }
+            },
+            {
+                $inc: {
+                    emailVerificationOtpAttempts: 1
+                }
+            },
+            {
+                returnDocument: 'after'
+            }
+        )
+    }
+
+    async verifyUserEmailByOtp(userId, hashedOtp) {
+        return await User.findOneAndUpdate(
+            {
+                _id: userId,
+                emailVerificationOtp: hashedOtp,
+                emailVerificationOtpExpires: { $gt: Date.now() },
+                emailVerificationOtpAttempts: { $lt: 5 },
+                isEmailVerified: false
+            },
+            {
+                $set: {
+                    isEmailVerified: true
+                },
+                $unset: {
+                    emailVerificationToken: 1,
+                    emailVerificationExpires: 1,
+                    emailVerificationOtp: 1,
+                    emailVerificationOtpExpires: 1,
+                    emailVerificationOtpAttempts: 1
+                }
+            },
+            {
+                returnDocument: 'after'
+            }
+        )
+    }
+
     async findByEmailWithVerification(email) {
         return await User.findOne({ email }).select(
             '+emailVerificationToken +emailVerificationExpires ' +
@@ -37,7 +83,11 @@ class AuthRepository {
         return await User.findOne({
             emailVerificationToken: hashedToken,
             emailVerificationExpires: { $gt: Date.now() }
-        }).select('+emailVerificationToken +emailVerificationExpires')
+        }).select(
+            '+emailVerificationToken +emailVerificationExpires ' +
+            '+emailVerificationOtp +emailVerificationOtpExpires ' +
+            '+emailVerificationOtpAttempts'
+        )
     }
 
     async saveRefreshToken(userId, hashedToken, expiresAt) {
