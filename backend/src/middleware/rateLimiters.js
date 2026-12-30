@@ -41,7 +41,7 @@ const resendVerificationIpLimiter = rateLimit({
 
 const resendVerificationEmailLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    limit: 3,
+    limit: 7,
     keyGenerator: (req) => {
         const email = req.body?.email
 
