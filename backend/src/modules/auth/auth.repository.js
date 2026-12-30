@@ -1,3 +1,4 @@
+const { EMAIL_OTP_MAX_ATTEMPTS } = require('./auth.constants')
 const User = require('./user.model')
 
 class AuthRepository {
@@ -23,7 +24,9 @@ class AuthRepository {
                 _id: userId,
                 emailVerificationOtp: hashedOtp,
                 emailVerificationOtpExpires: { $gt: Date.now() },
-                emailVerificationOtpAttempts: { $lt: 5 }
+                emailVerificationOtpAttempts: { 
+                    $lt: EMAIL_OTP_MAX_ATTEMPTS 
+                }
             },
             {
                 $inc: {
@@ -42,7 +45,7 @@ class AuthRepository {
                 _id: userId,
                 emailVerificationOtp: hashedOtp,
                 emailVerificationOtpExpires: { $gt: Date.now() },
-                emailVerificationOtpAttempts: { $lt: 5 },
+                emailVerificationOtpAttempts: { $lt: EMAIL_OTP_MAX_ATTEMPTS },
                 isEmailVerified: false
             },
             {

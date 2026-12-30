@@ -195,13 +195,6 @@ class AuthService {
     async verifyEmailOtp({ email, otp }) {
         const user = await authRepository.findByEmailWithOtp(email)
 
-        console.log('OTP Expiry:', user?.emailVerificationOtpExpires)
-        console.log('Current Time:', new Date())
-        console.log(
-            'Is Expired:',
-            user?.emailVerificationOtpExpires <= new Date()
-        )
-
         if (!user) {
             throw new AppError('Invalid email or OTP', 400)
         }
