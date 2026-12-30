@@ -31,7 +31,7 @@ class AuthService {
             .update(`${email}:${otp}`)
             .digest('hex')
     }
-    async register({ name, email, password }) {
+    async register({ name, email, phoneNumber, password }) {
         const existingUser = await authRepository.findByEmail(email)
 
         if (existingUser) {
@@ -56,6 +56,7 @@ class AuthService {
             user = await authRepository.createUser({
                 name,
                 email,
+                phoneNumber,
                 password,
                 emailVerificationToken: hashedToken,
                 emailVerificationExpires: verificationExpires,

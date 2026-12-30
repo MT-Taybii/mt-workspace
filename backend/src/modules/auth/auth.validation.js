@@ -1,4 +1,5 @@
 const validator = require('validator')
+const { parsePhoneNumberFromString } = require('libphonenumber-js/max')
 const AppError = require('../../shared/utils/AppError')
 
 class AuthValidation {
@@ -16,14 +17,31 @@ class AuthValidation {
         return normalizedEmail
     }
 
-    validateRegisterInput({ name, email, password }) {
-        if (!name || !email || !password) {
+    validatePhoneNumber(phoneNumber) {
+        if (!phoneNumber || typeof phoneNumber !== 'string') {
+            throw new AppError('Phone number is required', 400)
+        }
+
+        const normalizedPhoneNumber = phoneNumber.trim()
+
+        const parsedPhoneNumber =
+            parsePhoneNumberFromString(normalizedPhoneNumber)
+
+        if (!parsedPhoneNumber || !parsedPhoneNumber.isValid()) {
+            throw new AppError('Invalid international phone number', 400)
+        }
+        return parsedPhoneNumber.number
+    }
+
+    validateRegisterInput({ name, email, phoneNumber, password }) {
+        if (!name || !email || !phoneNumber || !password) {
             throw new AppError('All fields are required', 400)
         }
 
         if (
             typeof name !== 'string' ||
             typeof email !== 'string' ||
+            typeof phoneNumber !== 'string' ||
             typeof password !== 'string'
         ) {
             throw new AppError('All fields must be strings', 400)
@@ -31,6 +49,7 @@ class AuthValidation {
 
         const normalizedName = name.trim()
         const normalizedEmail = this.validateEmail(email)
+        const normalizedPhoneNumber = this.validatePhoneNumber(phoneNumber)
         const validatedPassword = this.validatePassword(password, true)
 
         if (!normalizedName) {
@@ -40,6 +59,7 @@ class AuthValidation {
         return {
             name: normalizedName,
             email: normalizedEmail,
+            phoneNumber: normalizedPhoneNumber,
             password: validatedPassword
         }
     }

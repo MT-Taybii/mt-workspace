@@ -17,6 +17,17 @@ const userSchema = new mongoose.Schema({
         lowercase: true,
         trim: true
     },
+    
+    phoneNumber:{
+        type: String,
+        required: true,
+        trim: true
+    },
+
+    isPhoneVerified: {
+        type: Boolean,
+        default: false
+    },
 
     password: {
         type: String,
