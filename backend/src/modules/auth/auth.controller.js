@@ -68,11 +68,24 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
         refreshToken
     )
 
+    const {
+        refreshToken: newRefreshToken,
+        ...responseData
+    } = result
+
+    res.cookie('refreshToken', newRefreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'strict',
+        maxAge: REFRESH_TOKEN_EXPIRY_MS,
+        path: '/api/auth'
+    })
+
     return sendResponse(
         res,
         200,
         'Access token refreshed successfully',
-        result
+        responseData
     )
 })
 

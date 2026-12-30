@@ -1,4 +1,3 @@
-
 const crypto = require('crypto')
 const AppError = require('../../shared/utils/AppError')
 const authRepository = require('./auth.repository')
@@ -306,8 +305,23 @@ class AuthService {
 
         const accessToken = generateAccessToken(user._id)
 
+        const newRefreshToken = generateRefreshToken()
+
+        const hashedRefreshToken = hashRefreshToken(newRefreshToken)
+
+        const refreshTokenExpires = new Date(
+            Date.now() + REFRESH_TOKEN_EXPIRY_MS
+        )
+
+        await authRepository.saveRefreshToken(
+            user._id,
+            hashedRefreshToken,
+            refreshTokenExpires
+        )
+
         return {
-            accessToken
+            accessToken,
+            refreshToken: newRefreshToken
         }
     }
 
