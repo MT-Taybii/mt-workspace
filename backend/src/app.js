@@ -7,6 +7,7 @@ const authRoutes = require('./modules/auth/auth.routes')
 const healthRoutes = require('./modules/health/health.routes')
 const AppError = require('./shared/utils/AppError')
 const errorHandler = require('./middleware/errorHandler')
+const userRoutes = require('./modules/users/user.routes')
 
 const app = express()
 
@@ -23,6 +24,7 @@ app.use(cookieParser())
 
 app.use('/api/health', healthRoutes)
 app.use('/api/auth', authRoutes)
+app.use('/api/users', userRoutes)
 
 app.use((req, res, next) => {
     next(
