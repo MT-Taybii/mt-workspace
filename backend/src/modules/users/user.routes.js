@@ -18,3 +18,5 @@ router.get('/:userId', authenticate, getUserById)
 router.patch('/:userId', authenticate, updateUser)
 
 router.delete('/:userId', authenticate, deleteUser)
+
+module.exports = router
