@@ -10,6 +10,16 @@ const getUserById = asyncHandler(async (req, res) => {
         req.params.userId
     )
 
+    if (
+        req.user.role !== 'admin' &&
+        req.user._id.toString() !== userId
+    ) {
+        throw new AppError(
+            'You are not authorized to access this user',
+            403
+        )
+    }
+
     const user = await userService.getUserById(userId)
 
     if (!user) {
@@ -77,7 +87,7 @@ const updateUser = asyncHandler(async (req, res) => {
     const updateData = userValidation.validateUpdateUserInput(
         req.body || {}
     )
-    
+
     const updatedUser = await userService.updateUser(
         userId,
         updateData
