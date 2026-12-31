@@ -98,3 +98,23 @@ const updateUser = asyncHandler(async (req, res) => {
         }
     )
 })
+
+const deleteUser = asyncHandler(async (req, res) => {
+
+    const userId = userValidation.validateUserId(
+        req.params.userId
+    )
+
+    const deletedUser = await userService.deleteUser(userId)
+
+    if (!deletedUser) {
+        throw new AppError('User not found', 404)
+    }
+
+    return sendResponse(
+        res,
+        200,
+        'User deleted successfully',
+        null
+    )
+})
