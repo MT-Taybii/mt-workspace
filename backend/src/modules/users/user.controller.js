@@ -84,6 +84,16 @@ const updateUser = asyncHandler(async (req, res) => {
         req.params.userId
     )
 
+    if (
+        req.user.role !== 'admin' &&
+        req.user._id.toString() !== userId
+    ) {
+        throw new AppError(
+            'You are not authorized to update this user',
+            403
+        )
+    }
+
     const updateData = userValidation.validateUpdateUserInput(
         req.body || {}
     )
