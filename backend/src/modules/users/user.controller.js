@@ -29,3 +29,41 @@ const getUserById = asyncHandler(async (req, res) => {
         }
     )
 })
+
+const getAllUsers = asyncHandler(async (req, res) => {
+
+    const pagination = userValidation.validatePagination(
+        req.query
+    )
+
+    const result = await userService.getAllUsers(
+        {},
+        pagination
+    )
+
+    const users = result.users.map(user => ({
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        isEmailVerified: user.isEmailVerified,
+        createdAt: user.createdAt
+    }))
+
+    return sendResponse(
+        res,
+        200,
+        'Users fetched successfully',
+        {
+            users,
+            pagination: {
+                page: pagination.page,
+                limit: pagination.limit,
+                totalUsers: result.totalUsers,
+                totalPages: Math.ceil(
+                    result.totalUsers / pagination.limit
+                )
+            }
+        }
+    )
+})
