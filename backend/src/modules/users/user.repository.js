@@ -1,0 +1,50 @@
+const User = require('./models/user.model')
+
+class UserRepository {
+
+    async findById(userId) {
+        return await User.findById(userId)
+    }
+
+    async findByEmail(email) {
+        return await User.findOne({ email })
+    }
+
+    async findAllUsers(filter = {}, options = {}) {
+        const {
+            page = 1,
+            limit = 10,
+            sort = { createdAt: -1}
+        } = options
+
+        const skip = (page -1) * limit
+
+        return await User.find(filter)
+            .sort(sort)
+            .skip(skip)
+            .limit(limit)
+    }
+
+    async countUsers(filter = {}) {
+        return await User.countDocuments(filter)
+
+
+    }
+
+    async updateUserById(userId, updateData) {
+        return await User.findByIdAndUpdate(
+            userId,
+            updateData,
+            {
+                new: true,
+                runValidators: true
+            }
+        )
+    }
+
+    async deleteUserById(userId) {
+        return await User.findByIdAndDelete(userId)
+    }
+}
+
+module.exports = new UserRepository()
