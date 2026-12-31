@@ -74,8 +74,10 @@ const updateUser = asyncHandler(async (req, res) => {
         req.params.userId
     )
 
-    const updateData = req.body || {}
-
+    const updateData = userValidation.validateUpdateUserInput(
+        req.body || {}
+    )
+    
     const updatedUser = await userService.updateUser(
         userId,
         updateData
