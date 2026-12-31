@@ -67,3 +67,34 @@ const getAllUsers = asyncHandler(async (req, res) => {
         }
     )
 })
+
+const updateUser = asyncHandler(async (req, res) => {
+
+    const userId = userValidation.validateUserId(
+        req.params.userId
+    )
+
+    const updateData = req.body || {}
+
+    const updatedUser = await userService.updateUser(
+        userId,
+        updateData
+    )
+
+    if (!updatedUser) {
+        throw new AppError('User not found', 404)
+    }
+
+    return sendResponse(
+        res,
+        200,
+        'User updated successfully',
+        {
+            id: updatedUser._id,
+            name: updatedUser.name,
+            email: updatedUser.email,
+            role: updatedUser.role,
+            isEmailVerified: updatedUser.isEmailVerified
+        }
+    )
+})
