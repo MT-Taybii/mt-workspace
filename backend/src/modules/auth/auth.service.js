@@ -102,7 +102,7 @@ class AuthService {
     async resendVerificationEmail(email) {
         const user = await authRepository.findByEmailWithVerification(email)
 
-        if (!user || user.isEmailVerified) {
+        if (!user || user.isEmailVerified || !user.isActive) {
             return
         }
 
