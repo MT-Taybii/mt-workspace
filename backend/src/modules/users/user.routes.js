@@ -11,3 +11,6 @@ const authenticate = require('../../middleware/authenticate')
 
 const router = express.Router()
 
+router.get('/', authenticate, getAllUsers)
+
+router.get('/:userId', authenticate, getUserById)
