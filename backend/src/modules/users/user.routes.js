@@ -9,9 +9,16 @@ const {
 
 const authenticate = require('../../middleware/authenticate')
 
+const authorizeRoles = require('../../middleware/authorizeRoles')
+
 const router = express.Router()
 
-router.get('/', authenticate, getAllUsers)
+router.get(
+    '/',
+    authenticate,
+    authorizeRoles('admin'),
+    getAllUsers
+)
 
 router.get('/:userId', authenticate, getUserById)
 
