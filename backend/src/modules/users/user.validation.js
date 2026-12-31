@@ -1,9 +1,13 @@
 const AppError = require('../../shared/utils/AppError')
+const mongoose = require('mongoose')
 
 class UserValidation {
 
     validateUserId(userId) {
-        if (!userId || typeof userId !== 'string') {
+        if (
+            typeof userId !== 'string' ||
+            !mongoose.Types.ObjectId.isValid(userId.trim())
+        ) {
             throw new AppError('Valid user ID is required', 400)
         }
 
