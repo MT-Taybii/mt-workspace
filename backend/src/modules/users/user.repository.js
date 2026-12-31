@@ -20,6 +20,7 @@ class UserRepository {
         const skip = (page - 1) * limit
 
         return await User.find(filter)
+            .select('-password')
             .sort(sort)
             .skip(skip)
             .limit(limit)
@@ -34,12 +35,14 @@ class UserRepository {
     async updateUserById(userId, updateData) {
         return await User.findByIdAndUpdate(
             userId,
-            updateData,
+            {
+                $set: updateData
+            },
             {
                 new: true,
                 runValidators: true
             }
-        )
+        ).select('-password')
     }
 
     async deleteUserById(userId) {
