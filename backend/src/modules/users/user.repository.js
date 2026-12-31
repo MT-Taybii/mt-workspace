@@ -46,7 +46,17 @@ class UserRepository {
     }
 
     async deleteUserById(userId) {
-        return await User.findByIdAndDelete(userId)
+        return await User.findByIdAndUpdate(
+            userId,
+            {
+                $set: {
+                    isActive: false
+                }
+            },
+            {
+                new: true
+            }
+        ).select('-password')
     }
 }
 
