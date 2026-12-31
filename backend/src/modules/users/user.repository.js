@@ -3,7 +3,7 @@ const User = require('./models/user.model')
 class UserRepository {
 
     async findById(userId) {
-        return await User.findById(userId)
+        return await User.findById(userId).select('-password')
     }
 
     async findByEmail(email) {
@@ -14,10 +14,10 @@ class UserRepository {
         const {
             page = 1,
             limit = 10,
-            sort = { createdAt: -1}
+            sort = { createdAt: -1 }
         } = options
 
-        const skip = (page -1) * limit
+        const skip = (page - 1) * limit
 
         return await User.find(filter)
             .sort(sort)
