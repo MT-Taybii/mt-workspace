@@ -1,0 +1,16 @@
+$kind: http-request
+description: ""
+url: " http://localhost:5000/api/auth/login"
+method: POST
+headers:
+  Cookie: refreshToken=a103863be2f1db5c838b23d895cd350f9a10c48baa6959228320aed13b0978f8b7e7389e1a9d1543cdefb1a52912a6a4455d191b4ff1c19101177dc5eab076cc; Path=/api/auth; HttpOnly; Expires=Thu, 07 Jan 2027 12:39:20 GMT;
+body:
+  type: json
+  content: "{\r
+
+    \    \"email\": \"mt.taybii@gmail.com\",\r
+
+    \    \"password\": \"123Tayyab\"\r
+
+    }"
+order: 1000
