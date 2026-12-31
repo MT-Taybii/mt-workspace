@@ -1,5 +1,5 @@
 const { EMAIL_OTP_MAX_ATTEMPTS } = require('./auth.constants')
-const User = require('./user.model')
+const User = require('../users/models/user.model')
 
 class AuthRepository {
     async createUser(userData) {

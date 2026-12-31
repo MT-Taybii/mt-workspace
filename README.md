@@ -126,7 +126,7 @@ The backend is being developed using Node.js, Express.js, and MongoDB with a mod
 
 ## 2. Authentication System
 
-The authentication module is being developed with a focus on secure account management.
+The authentication module handles account registration, login, authentication, and token management.
 
 ### Registration
 
@@ -162,6 +162,7 @@ The authentication module is being developed with a focus on secure account mana
 - Refresh Token expiry.
 - Refresh Token storage in MongoDB.
 - Access Token renewal.
+- Refresh Token rotation.
 - Refresh Token revocation.
 - Logout functionality.
 
@@ -178,41 +179,64 @@ The authentication module is being developed with a focus on secure account mana
 
 ## 4. Email Verification — OTP
 
-Email OTP verification is currently under development.
+Email OTP verification is being developed as an additional account verification method.
 
 ### Implemented
 
 - Secure 6-digit OTP generation using Node.js Crypto.
 - HMAC-SHA256 OTP hashing.
 - OTP expiry configuration (5 minutes).
-- Maximum OTP attempts configuration (5).
+- Maximum OTP attempts configuration.
 - OTP fields added to User Model.
 - Repository methods for retrieving OTP fields.
 - OTP generation during registration.
-- Hashed OTP stored in MongoDB.
+- Hashed OTP storage in MongoDB.
 - Registration email updated to include:
   - Email verification link.
   - 6-digit verification OTP.
 
-### Pending
+### Remaining Work
 
+- Complete OTP verification flow.
 - Resend verification with a new OTP.
-- OTP attempt tracking.
-- Maximum attempt enforcement.
+- OTP attempt tracking and enforcement.
 - OTP expiry validation.
-- OTP verification service.
+- OTP verification service integration.
 - OTP verification controller integration.
 - OTP verification API route.
 - Successful verification cleanup.
-- Security and Postman testing.
+- Security testing.
 
-**Important:** Email OTP verification is not yet complete or production-ready.
+**Important:** Email OTP verification is still under development and is not yet production-ready.
+
+## 5. User Management
+
+A separate User Management module is being developed to handle user-related operations independently from authentication.
+
+### Module Responsibilities
+
+- Centralized User Model.
+- User data retrieval.
+- User profile management.
+- User information updates.
+- User account management.
+- User deletion.
+- User validation.
+- User repository and service separation.
+
+### Architecture
+
+The User Model is maintained inside the Users module and shared with the Authentication module.
+
+This avoids maintaining multiple User Models and keeps user-related data centralized.
+
+**Status:** Module structure created. Implementation is in progress.
 
 ---
 
 # Backend Architecture
 
-The backend follows a modular structure with separation of responsibilities.
+The backend follows a modular architecture with separation of responsibilities.
 
 ```text
 backend/
@@ -243,10 +267,20 @@ backend/
 │   │   │   ├── auth.repository.js
 │   │   │   ├── auth.routes.js
 │   │   │   ├── auth.service.js
-│   │   │   ├── auth.validation.js
-│   │   │   └── user.model.js
+│   │   │   └── auth.validation.js
 │   │   │
-│   │   └── health/
+│   │   ├── health/
+│   │   │   ├── health.controller.js
+│   │   │   └── health.routes.js
+│   │   │
+│   │   └── users/
+│   │       ├── models/
+│   │       │   └── user.model.js
+│   │       ├── user.controller.js
+│   │       ├── user.repository.js
+│   │       ├── user.routes.js
+│   │       ├── user.service.js
+│   │       └── user.validation.js
 │   │
 │   ├── routes/
 │   │
@@ -264,7 +298,19 @@ backend/
 └── package-lock.json
 ```
 
-*Note: This is a representative architecture. Additional files and modules may be added as development progresses.*
+**Architecture Notes:**
+
+- `auth/` handles authentication and token-related operations.
+- `users/` handles user data and profile management.
+- `users/models/user.model.js` contains the centralized User Model.
+- Authentication and User Management share the same User Model.
+- `health/` handles backend health checks.
+- `config/` contains application configurations.
+- `middleware/` contains reusable Express middleware.
+- `shared/` contains common utilities.
+- `infrastructure/` contains external service integrations and infrastructure-related code.
+
+*Note: This represents the current architecture. Additional files and modules may be added as development progresses.*
 
 ---
 
@@ -313,7 +359,7 @@ mt-workspace/
 
 # API Development Progress
 
-The following backend API capabilities have been implemented or are currently being developed.
+The following table tracks backend API implementation.
 
 | API Feature | Status |
 |---|---|
@@ -325,12 +371,15 @@ The following backend API capabilities have been implemented or are currently be
 | JWT Authentication | Implemented |
 | Current User (`/me`) | Implemented |
 | Refresh Access Token | Implemented |
+| Refresh Token Rotation | Implemented |
 | Logout | Implemented |
 | Email OTP Verification | In Progress |
+| User Management APIs | In Progress |
 | Forgot Password | Planned |
 | Password Reset | Planned |
 | Phone OTP Verification | Planned |
 | Admin Authorization | Planned |
+| Role-Based Access Control | Planned |
 
 ---
 
@@ -404,6 +453,7 @@ Future improvements will also focus on:
 ## Backend
 
 - Complete Email OTP Verification.
+- Complete User Management.
 - Implement Forgot Password.
 - Implement Password Reset.
 - Add Phone Number Verification.
