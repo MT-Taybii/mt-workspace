@@ -118,3 +118,10 @@ const deleteUser = asyncHandler(async (req, res) => {
         null
     )
 })
+
+module.exports = {
+    getUserById,
+    getAllUsers,
+    updateUser,
+    deleteUser
+}
