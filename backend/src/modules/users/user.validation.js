@@ -3,7 +3,7 @@ const AppError = require('../../shared/utils/AppError')
 class UserValidation {
 
     validateUserId(userId) {
-        if(!userId || typeof userId !== 'string') {
+        if (!userId || typeof userId !== 'string') {
             throw new AppError('Valid user ID is required', 400)
         }
 
@@ -23,6 +23,44 @@ class UserValidation {
         }
 
         return { page, limit }
+    }
+
+    validateUpdateUserInput(data = {}) {
+        if (
+            !data ||
+            typeof data !== 'object' ||
+            Array.isArray(data)
+        ) {
+            throw new AppError('Invalid update data', 400)
+        }
+
+        const allowedFields = ['name', 'phoneNumber']
+
+        const updateData = {}
+
+        for (const field of Object.keys(data)) {
+            if (!allowedFields.includes(field)) {
+                throw new AppError(
+                    `Updating ${field} is not allowed`,
+                    400
+                )
+            }
+
+            if (typeof data[field] !== 'string' || !data[field].trim()) {
+                throw new AppError(
+                    `${field} must be a valid non-empty string`,
+                    400
+                )
+            }
+
+            updateData[field] = data[field].trim()
+        }
+
+        if (Object.keys(updateData).length === 0) {
+            throw new AppError('At least one field is required', 400)
+        }
+
+        return updateData
     }
 }
 
