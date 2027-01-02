@@ -100,6 +100,8 @@ class AuthService {
     }
 
     async resendVerificationEmail(email) {
+        email = email.trim().toLowerCase()
+        
         const user = await authRepository.findByEmailWithVerification(email)
 
         if (!user || user.isEmailVerified || !user.isActive) {
@@ -174,6 +176,10 @@ class AuthService {
 
         if (!user) {
             throw new AppError('Invalid or expired verification link', 400)
+        }
+
+        if (!user.isActive) {
+            throw new AppError('Account is inactive', 403)
         }
 
         user.isEmailVerified = true
