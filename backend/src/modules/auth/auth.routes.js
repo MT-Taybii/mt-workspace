@@ -17,7 +17,8 @@ const {
     loginLimiter,
     resendVerificationIpLimiter,
     resendVerificationEmailLimiter,
-    verifyEmailLimiter
+    verifyEmailOtpLimiter,
+    verifyEmailLinkLimiter
 } = require('../../middleware/rateLimiters')
 
 const authenticate = require('../../middleware/authenticate')
@@ -41,7 +42,7 @@ router.post('/logout', logoutUser)
 
 router.post(
     '/verify-email-otp',
-    verifyEmailLimiter,
+    verifyEmailOtpLimiter,
     verifyEmailOtp
 )
 
@@ -49,7 +50,7 @@ router.get('/me', authenticate, getMe)
 
 router.get(
     '/verify-email/:token',
-    verifyEmailLimiter,
+    verifyEmailLinkLimiter,
     verifyEmail
 )
 
