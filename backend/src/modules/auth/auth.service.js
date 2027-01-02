@@ -31,6 +31,8 @@ class AuthService {
             .digest('hex')
     }
     async register({ name, email, phoneNumber, password }) {
+        email = email.trim().toLowerCase()
+
         const existingUser = await authRepository.findByEmail(email)
 
         if (existingUser) {
@@ -198,6 +200,8 @@ class AuthService {
     }
 
     async verifyEmailOtp({ email, otp }) {
+        email = email.trim().toLowerCase()
+
         const user = await authRepository.findByEmailWithOtp(email)
 
         if (!user) {
@@ -252,6 +256,8 @@ class AuthService {
     }
 
     async login({ email, password }) {
+        email = email.trim().toLowerCase()
+
         const user = await authRepository.findByEmailWithPassword(email)
 
         if (!user || !(await user.comparePassword(password))) {
