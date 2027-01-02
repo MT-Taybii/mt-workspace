@@ -24,8 +24,6 @@ const authenticate = require('../../middleware/authenticate')
 
 const router = express.Router()
 
-const userRoutes = require('./modules/users/user.routes')
-
 router.post('/register', registerLimiter, registerUser)
 
 router.post('/login', loginLimiter, loginUser)

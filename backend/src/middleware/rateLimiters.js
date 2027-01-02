@@ -61,7 +61,7 @@ const resendVerificationEmailLimiter = rateLimit({
     }
 })
 
-const verifyEmailLimiter = rateLimit({
+const verifyEmailOtpLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 10,
     standardHeaders: true,
@@ -69,7 +69,20 @@ const verifyEmailLimiter = rateLimit({
     message: {
         success: false,
         statusCode: 429,
-        message: 'Too many email verification attempts. Please try again later.',
+        message: 'Too many OTP verification attempts. Please try again later.',
+        data: null
+    }
+})
+
+const verifyEmailLinkLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        success: false,
+        statusCode: 429,
+        message: 'Too many email verification link attempts. Please try again later.',
         data: null
     }
 })
@@ -80,5 +93,6 @@ module.exports = {
     loginLimiter,
     resendVerificationIpLimiter,
     resendVerificationEmailLimiter,
-    verifyEmailLimiter
+    verifyEmailOtpLimiter,
+    verifyEmailLinkLimiter
 }
