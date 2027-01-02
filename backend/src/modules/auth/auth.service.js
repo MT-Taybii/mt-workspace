@@ -204,6 +204,10 @@ class AuthService {
             throw new AppError('Invalid email or OTP', 400)
         }
 
+        if (!user.isActive) {
+            throw new AppError('Account is inactive', 403)
+        }
+
         if (user.isEmailVerified) {
             throw new AppError('Email is already verified', 400)
         }
