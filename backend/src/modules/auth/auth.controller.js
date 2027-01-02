@@ -48,7 +48,9 @@ const loginUser = asyncHandler(async (req, res) => {
     res.cookie('refreshToken', refreshToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
+        sameSite: process.env.NODE_ENV === 'production'
+        ? 'none'
+        : 'strict',
         maxAge: REFRESH_TOKEN_EXPIRY_MS,
         path: '/api/auth'
     })
@@ -76,7 +78,9 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
     res.cookie('refreshToken', newRefreshToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
+        sameSite: process.env.NODE_ENV === 'production'
+        ? 'none'
+        :'strict',
         maxAge: REFRESH_TOKEN_EXPIRY_MS,
         path: '/api/auth'
     })
@@ -97,7 +101,9 @@ const logoutUser = asyncHandler(async (req, res) => {
     res.clearCookie('refreshToken', {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
-        sameSite: 'strict',
+        sameSite: process.env.NODE_ENV === 'production'
+        ? 'none'
+        : 'strict',
         path: '/api/auth'
     })
 
